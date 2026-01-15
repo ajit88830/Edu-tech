@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuBot - AI Document Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js"></script>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#06b6d4">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#06b6d4', // Changed to cyan for a fresher look
+            secondary: '#0891b2',
+            lightbg: '#f8fafc',
+            darkbg: '#0f172a',
+            sidebarLight: '#ffffff',
+            sidebarDark: '#1e293b',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+
+    body { 
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    :root {
+      --primary: #06b6d4;
+      --bg-light: #f8fafc;
+    }
+    .purple-theme { --primary: #8b5cf6; --bg-light: #faf5ff; }
+
+    #chatbox::-webkit-scrollbar { width: 6px; }
+    #chatbox::-webkit-scrollbar-thumb { 
+      background: linear-gradient(to bottom, #cbd5e1, #94a3b8); 
+      border-radius: 3px; 
+    }
+    .dark #chatbox::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #475569, #334155); }
+
+    .bot-message h1, .bot-message h2, .bot-message h3 {
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+    .dark .bot-message h1, .dark .bot-message h2, .dark .bot-message h3 {
+      color: #f1f5f9;
+    }
+    .bot-message p { 
+      margin: 1rem 0; 
+      line-height: 1.7;
+    }
+    .bot-message ul, .bot-message ol {
+      padding-left: 1.75rem;
+      margin: 1rem 0;
+    }
+    .bot-message li { 
+      margin: 0.5rem 0; 
+      line-height: 1.6;
+    }
+    .bot-message code {
+      background: #f1f5f9;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.5rem;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 0.875rem;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .bot-message code { 
+      background: #1e293b; 
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .bot-message pre {
+      background: #f1f5f9;
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .bot-message pre { 
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-in {
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .upload-zone {
+      transition: all 0.3s ease;
+      border: 2px dashed #bfdbfe;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: #06b6d4;
+      background: linear-gradient(135deg, #e0f2fe 0%, #b9f5f2 100%);
+      transform: scale(1.02);
+    }
+    .dark .upload-zone {
+      border-color: #60a5fa;
+      background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+    }
+    .dark .upload-zone:hover, .dark .upload-zone.dragover {
+      border-color: #06b6d4;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    }
+
+    /* SIDEBAR ENHANCEMENTS */
+    .sidebar-visible { display: flex !important; }
+    @media (max-width: 1023px) {
+      #sidebar {
+        position: fixed;
+        height: 100vh;
+        z-index: 50; 
+        left: 0;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    #sidebar.collapsed {
+      width: 5rem !important;
+      overflow: hidden;
+    }
+    #sidebar.collapsed .flex-1 > *:not(#collapseSidebar) { display: none; }
+    #sidebar.collapsed .flex-1 { padding: 1rem 0.5rem; }
+    #sidebar.collapsed i { margin: 0 !important; }
+    main.expanded { margin-left: 5rem; transition: margin 0.4s; }
+
+    /* SOURCE STYLES (Enhanced) */
+    .sources-list {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+      border-left: 4px solid #06b6d4;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      color: #0369a1;
+      backdrop-filter: blur(10px);
+    }
+    .dark .sources-list {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(14, 165, 233, 0.2) 100%);
+      color: #7dd3fc;
+      border-left-color: #06b6d4;
+    }
+    .sources-list a {
+      color: inherit;
+      text-decoration: none;
+      font-weight: 600;
+      position: relative;
+    }
+    .sources-list a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #06b6d4;
+      transition: width 0.3s ease;
+    }
+    .sources-list a:hover::after {
+      width: 100%;
+    }
+
+    /* ENHANCED HISTORY STYLES (Professional: Inspired by ChatGPT/Gemini/Grok - Clean, Minimal, with Previews, Timestamps, Subtle Animations) */
+    .history-group {
+      margin-bottom: 1.5rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.05); /* Subtle backdrop for grouping */
+      transition: background 0.2s ease;
+    }
+    .dark .history-group {
+      background: rgba(30, 41, 59, 0.5);
+    }
+    .history-group:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .dark .history-group:hover {
+      background: rgba(30, 41, 59, 0.7);
+    }
+    .history-group h4 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #64748b;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      transition: all 0.2s ease;
+      background: transparent;
+    }
+    .history-group h4:hover {
+      background: rgba(99, 102, 241, 0.05); /* Subtle blue tint like ChatGPT */
+      color: #475569;
+    }
+    .dark .history-group h4 {
+      color: #94a3b8;
+      border-bottom-color: rgba(71, 85, 105, 0.3);
+    }
+    .dark .history-group h4:hover {
+      background: rgba(99, 102, 241, 0.1);
+      color: #cbd5e1;
+    }
+    .history-group h4 i.group-icon {
+      color: #9ca3af;
+      transition: transform 0.2s ease;
+    }
+    .history-group h4.expanded i.group-icon {
+      transform: rotate(180deg);
+    }
+    .history-list {
+      display: none;
+      max-height: none; /* Allow full expansion */
+    }
+    .history-list.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; max-height: 0; }
+      to { opacity: 1; max-height: 500px; }
+    }
+    .history-item {
+      display: flex;
+      flex-direction: column; /* Stack for preview */
+      gap: 0.5rem;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth like Gemini */
+      font-size: 0.875rem;
+      color: #475569;
+      position: relative;
+      border: none;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0;
+      background: transparent;
+    }
+    .dark .history-item {
+      color: #cbd5e1;
+    }
+    .history-item:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(14, 165, 233, 0.05) 100%);
+      transform: translateX(4px); /* Subtle shift like Grok */
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .dark .history-item:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .history-item.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(14, 165, 233, 0.15) 100%);
+      font-weight: 600;
+      border-left: 3px solid #06b6d4;
+      transform: none; /* No shift for active */
+    }
+    .dark .history-item.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(14, 165, 233, 0.2) 100%);
+    }
+    .history-item .title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      line-height: 1.3;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px; /* Adjust for sidebar width */
+    }
+    .history-item .preview {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .dark .history-item .preview {
+      color: #64748b;
+    }
+    .history-item .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+    }
+    .dark .history-item .meta {
+      color: #64748b;
+    }
+    .history-item .timestamp {
+      font-weight: 500;
+    }
+    .history-item .pin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: white;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      animation: pulse 2s infinite;
+    }
+    .history-item .actions {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .history-item:hover .actions {
+      opacity: 1;
+    }
+    .history-dots {
+      color: #9ca3af;
+      padding: 0.25rem;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .history-item:hover .history-dots {
+      color: #06b6d4;
+    }
+    .history-dots:hover {
+      background: rgba(6, 182, 212, 0.1);
+    }
+    .dark .history-dots:hover {
+      background: rgba(6, 182, 212, 0.2);
+    }
+    #history-dropdown {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate(0, -100%);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      z-index: 100;
+      min-width: 160px;
+      display: none;
+      backdrop-filter: blur(20px);
+      animation: slideDown 0.2s ease-out;
+    }
+    .dark #history-dropdown {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    .history-dropdown-item {
+      padding: 0.875rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .history-dropdown-item:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(14, 165, 233, 0.05) 100%);
+      color: #06b6d4;
+    }
+    .dark .history-dropdown-item:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(14, 165, 233, 0.1) 100%);
+      color: #7dd3fc;
+    }
+    #history-container {
+      max-height: 50vh; /* Slightly taller for previews */
+      overflow-y: auto;
+      padding-right: 0.75rem;
+    }
+    #history-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    #history-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+    .dark #history-container::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+
+    /* ENHANCED: History Search (Glassmorphism like Grok) */
+    #history-search {
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+    #history-search:focus {
+      outline: none;
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .dark #history-search {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(71, 85, 105, 0.3);
+      color: #f1f5f9;
+    }
+    .dark #history-search:focus {
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+      background: rgba(30, 41, 59, 0.95);
+    }
+    #history-search::placeholder {
+      color: #9ca3af;
+    }
+    .dark #history-search::placeholder {
+      color: #64748b;
+    }
+
+    /* AVATARS FOR CHAT BUBBLES */
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .user-avatar { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; }
+    .bot-avatar { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); color: #475569; }
+    .dark .bot-avatar { background: linear-gradient(135deg, #334155 0%, #475569 100%); color: #cbd5e1; }
+
+    /* ENHANCED: Custom Modals for Rename & Delete (Polished: Glassmorphism, Gradients, Smooth Animations) */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.6) 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(12px);
+      animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 1.25rem;
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+      transform: translateY(20px) scale(0.95);
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal.show .modal-content {
+      transform: translateY(0) scale(1);
+    }
+    .dark .modal-content {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-color: rgba(71, 85, 105, 0.3);
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dark .modal-header {
+      color: #f1f5f9;
+    }
+    .modal-body {
+      margin-bottom: 1.75rem;
+      color: #475569;
+      line-height: 1.6;
+      font-size: 1rem;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      background: rgba(6, 182, 212, 0.05);
+      border-left: 3px solid #06b6d4;
+    }
+    .dark .modal-body {
+      color: #cbd5e1;
+      background: rgba(6, 182, 212, 0.1);
+      border-left-color: #06b6d4;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .dark .modal-input {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    .modal-input:focus {
+      outline: none;
+      border-color: #06b6d4;
+      box-shadow: 
+        0 0 0 3px rgba(6, 182, 212, 0.1),
+        0 1px 3px rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+    .btn-secondary {
+      padding: 0.875rem 1.75rem;
+      border: 2px solid #d1d5db;
+      border-radius: 0.75rem;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .dark .btn-secondary {
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #9ca3af;
+      transform: translateY(-1px);
+    }
+    .dark .btn-secondary:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .btn-primary {
+      padding: 0.875rem 1.75rem;
+      background: linear-gradient(to right, #06b6d4, #0891b2);
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3);
+      background: linear-gradient(to right, #0891b2, #06b6d4);
+    }
+    .btn-danger {
+      padding: 0.875rem 1.75rem;
+      background: linear-gradient(to right, #ef4444, #dc2626);
+      color: white;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 500;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+      background: linear-gradient(to right, #dc2626, #ef4444);
+    }
+
+    /* PWA Install Button */
+    #installPWA {
+      background: linear-gradient(to right, var(--primary), #0891b2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    #installPWA:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body class="bg-lightbg text-gray-900 dark:bg-darkbg dark:text-gray-100 flex h-screen overflow-hidden transition-colors duration-300">
+  <!-- SIDEBAR (Redesigned: Added search in history, gradients) -->
+  <aside id="sidebar" class="w-80 bg-gradient-to-b from-sidebarLight to-white dark:from-sidebarDark dark:to-gray-800 flex flex-col border-r border-gray-200 dark:border-gray-700 hidden lg:flex transition-all duration-300 ease-in-out overflow-y-auto">
+    <div class="flex-1 p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">DocuBot</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">AI Document Assistant</p>
+          </div>
+        </div>
+        <button id="themeToggle" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shadow-sm">
+          <i data-feather="moon" id="themeIcon" class="w-5 h-5 text-gray-600 dark:text-gray-300"></i>
+        </button>
+        <button id="collapseSidebar" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors mb-4 flex items-center justify-center lg:hidden shadow-sm">
+          <i data-feather="chevron-left" class="w-5 h-5 text-gray-600 dark:text-gray-300"></i>
+        </button>
+      </div>
+
+      <div class="bg-white/80 dark:bg-gray-800/80 rounded-3xl p-6 shadow-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <i data-feather="upload" class="w-6 h-6"></i>
+          Upload Document
+        </h3>
+        <form id="fileForm" enctype="multipart/form-data" class="space-y-4">
+          <label for="fileInput"
+            class="upload-zone flex flex-col items-center justify-center w-full h-36 rounded-2xl cursor-pointer text-center transition-all">
+            <i data-feather="upload-cloud" class="w-10 h-10 text-primary mb-3 animate-pulse-slow"></i>
+            <span class="text-base font-semibold text-gray-700 dark:text-gray-300">Drop your PDF or TXT</span>
+            <span class="text-sm text-gray-500 dark:text-gray-400">or click to browse for enhanced responses</span>
+            <input id="fileInput" type="file" name="file" class="hidden" accept=".pdf,.txt">
+          </label>
+
+          <div id="file-name" class="text-sm text-center text-gray-600 dark:text-gray-400 italic px-2">
+            No file selected – chat works without, but upload for precise sources!
+          </div>
+
+          <div id="upload-status" class="flex items-center justify-center gap-2 text-sm">
+            {% if rag_ready %}
+              <span class="text-green-600 dark:text-green-400 font-semibold">
+                <i data-feather="check-circle" class="w-4 h-4 inline"></i>
+                Document loaded – Ready for enhanced responses!
+              </span>
+            {% else %}
+              <span class="text-cyan-600 dark:text-cyan-400">
+                <i data-feather="info" class="w-4 h-4 inline"></i>
+                Chat ready – Upload for document-specific insights
+              </span>
+            {% endif %}
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-2xl text-sm font-semibold hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-feather="zap" class="w-4 h-4 inline mr-2"></i>
+            Process Document
+          </button>
+        </form>
+      </div>
+
+      <!-- ENHANCED: Chat History with Search (Professional Design) -->
+      <div class="bg-white/80 dark:bg-gray-800/80 rounded-3xl p-6 shadow-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <i data-feather="clock" class="w-6 h-6"></i>
+          Chat History
+        </h3>
+        <input type="text" id="history-search" placeholder="Search chats..." class="mb-4">
+        <div id="history-container" class="space-y-3">
+          <!-- JS will populate here -->
+        </div>
+      </div>
+
+      <div class="bg-white/80 dark:bg-gray-800/80 rounded-3xl p-5 shadow-xl border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-sm">
+        <h4 class="text-base font-semibold mb-4 text-gray-900 dark:text-white">Quick Tips</h4>
+        <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+          <li class="flex items-center gap-3"><i data-feather="check-circle" class="w-4 h-4 text-primary"></i>Chat anytime – I'll request docs if needed</li>
+          <li class="flex items-center gap-3"><i data-feather="check-circle" class="w-4 h-4 text-primary"></i>Summarize or extract from uploaded sections</li>
+          <li class="flex items-center gap-3"><i data-feather="check-circle" class="w-4 h-4 text-primary"></i>Pin favorites for quick access</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="p-5 border-t border-gray-200/50 dark:border-gray-700/50 text-center text-xs text-gray-500 dark:text-gray-400 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+      © 2025 DocuBot. Built with ❤️ for smarter learning.
+    </div>
+  </aside>
+
+  <!-- MAIN (Redesigned: Avatars in chat, better header) -->
+  <main class="flex-1 flex flex-col bg-gradient-to-br from-lightbg to-white dark:from-darkbg dark:to-gray-900 transition-colors duration-300">
+    <header class="px-6 py-5 border-b border-gray-200/50 dark:border-gray-700/50 flex items-center justify-between sticky top-0 z-10 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+      <div class="flex items-center gap-4">
+        <button id="sidebarToggle" class="p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all lg:hidden shadow-sm">
+            <i data-feather="menu" class="w-5 h-5 text-gray-600 dark:text-gray-300"></i>
+        </button>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">DocuBot Assistant</h2>
+        <span class="px-3 py-1.5 bg-gradient-to-r from-cyan-100 to-blue-100 text-cyan-800 dark:from-cyan-900 dark:to-blue-900 dark:text-cyan-200 text-sm rounded-full font-semibold">
+          {% if rag_ready %}Enhanced Mode (Doc Loaded){% else %}General Chat{% endif %}
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="installPWA" class="hidden" style="display: none;">Install App</button>
+        <button id="newChatButton" class="bg-gradient-to-r from-primary to-secondary text-white px-5 py-2.5 rounded-xl font-semibold hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-lg transform hover:scale-105 flex items-center">
+          <i data-feather="plus" class="w-4 h-4 mr-2"></i> New Chat
+        </button>
+        <div class="relative">
+          <button id="menuButton"
+            class="bg-gradient-to-r from-primary to-secondary text-white px-5 py-2.5 rounded-xl font-semibold hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-lg transform hover:scale-105 flex items-center">
+            <i class="fas fa-th-large mr-2"></i> Tools
+            <i class="fas fa-chevron-down ml-2 text-sm"></i>
+          </button>
+          <div id="dropdownMenu"
+            class="hidden absolute right-0 mt-2 w-60 bg-white/90 dark:bg-gray-800/90 border border-gray-200/50 dark:border-gray-700/50 rounded-xl shadow-2xl py-3 z-50 backdrop-blur-sm">
+            <a href="/dashboard" class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-cyan-50 dark:hover:bg-gray-700/50 transition-all flex items-center"><i class="fas fa-home mr-3 text-primary"></i> Dashboard</a>
+            <a href="{{ url_for('AI_Chat') }}" class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-cyan-50 dark:hover:bg-gray-700/50 transition-all flex items-center"><i class="fas fa-comments mr-3 text-primary"></i> AI Chat</a>
+            <a href="{{ url_for('roadmap_page') }}" class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-cyan-50 dark:hover:bg-gray-700/50 transition-all flex items-center"><i class="fas fa-route mr-3 text-primary"></i> AI Roadmap</a>
+            <a href="{{ url_for('flashcard_page') }}" class="block px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-cyan-50 dark:hover:bg-gray-700/50 transition-all flex items-center"><i class="fas fa-cubes mr-3 text-primary"></i> Flashcards</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="chatbox" class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+      <div id="welcome-message" class="flex flex-col items-center justify-center h-full text-center opacity-90">
+        <div class="w-20 h-20 bg-gradient-to-r from-primary/20 dark:from-primary/40 to-secondary/20 rounded-3xl flex items-center justify-center mb-6 shadow-lg">
+          <i data-feather="message-circle" class="w-10 h-10 text-primary"></i>
+        </div>
+        <h3 class="text-3xl font-bold mb-3">Welcome to DocuBot!</h3>
+        <p class="text-gray-500 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">Ask me anything about studying, concepts, or your documents. Upload a PDF or TXT for tailored, source-backed insights.</p>
+      </div>
+    </section>
+
+    <footer class="px-6 py-5 border-t border-gray-200/50 dark:border-gray-700/50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+      <form id="chatForm" class="flex items-end gap-4 max-w-5xl mx-auto">
+        <button type="button" id="voiceInputBtn" class="p-3 rounded-full bg-gradient-to-r from-primary to-secondary text-white hover:scale-110 transition-all shadow-lg flex items-center justify-center mr-2">
+          <i data-feather="mic" class="w-5 h-5"></i>
+        </button>
+        <div class="flex-1 relative">
+          <input type="text" id="queryInput" name="query" placeholder="Ask anything... (e.g., 'Summarize chapter 3' after upload)"
+            class="w-full bg-white/50 dark:bg-gray-900/50 border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-6 py-5 text-base focus:ring-2 focus:ring-primary focus:outline-none transition-all pr-16 backdrop-blur-sm shadow-sm">
+          <button type="button" id="clearButton" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hidden transition-colors">
+            <i data-feather="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <button type="button" id="voiceOutputBtn" class="p-3 rounded-full bg-gradient-to-r from-secondary to-primary text-white hover:scale-110 transition-all shadow-lg flex items-center justify-center ml-2 hidden">
+          <i data-feather="volume-2" class="w-5 h-5"></i>
+        </button>
+        <button id="sendButton" type="submit"
+          class="bg-gradient-to-r from-primary to-secondary p-6 rounded-3xl hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-lg transform hover:scale-110 flex items-center justify-center">
+          <i data-feather="send" class="w-6 h-6 text-white rotate-45 -mr-1"></i>
+        </button>
+      </form>
+      <p class="text-xs text-center mt-3 text-gray-500 dark:text-gray-400">Powered by AI – Your knowledge companion.</p>
+    </footer>
+  </main>
+
+  <!-- History Dropdown Menu (Enhanced) -->
+  <div id="history-dropdown" class="shadow-2xl">
+    <div class="history-dropdown-item" data-action="rename"><i data-feather="edit-3" class="w-4 h-4 mr-2"></i>Rename</div>
+    <div class="history-dropdown-item" data-action="delete"><i data-feather="trash-2" class="w-4 h-4 mr-2 text-red-500"></i>Delete</div>
+    <div class="history-dropdown-item" data-action="pin"><i data-feather="pin" class="w-4 h-4 mr-2"></i>Pin/Unpin</div>
+  </div>
+
+  <!-- ENHANCED: Custom Rename Modal -->
+  <div id="rename-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><i data-feather="edit-3" class="w-5 h-5 text-primary"></i>Rename Chat</div>
+      <div class="modal-body">Enter a new name for this chat session:</div>
+      <input type="text" id="rename-input" class="modal-input" placeholder="New chat name...">
+      <div class="modal-actions">
+        <button id="rename-cancel" class="btn-secondary">Cancel</button>
+        <button id="rename-confirm" class="btn-primary">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENHANCED: Custom Delete Modal -->
+  <div id="delete-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><i data-feather="trash-2" class="w-5 h-5 text-red-500"></i>Delete Chat</div>
+      <div class="modal-body">Are you sure you want to delete this chat? This action cannot be undone, and all messages will be permanently removed.</div>
+      <div class="modal-actions">
+        <button id="delete-cancel" class="btn-secondary">Cancel</button>
+        <button id="delete-confirm" class="btn-danger">Delete Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { marked } from "https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js";
+    feather.replace();
+
+    // === UI: Theme, Sidebar, Dropdown (Enhanced transitions) ===
+    document.getElementById("menuButton").addEventListener("click", () => {
+      document.getElementById("dropdownMenu").classList.toggle("hidden");
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const themeIcon = document.getElementById('themeIcon');
+    const savedTheme = localStorage.getItem('theme') || '{{ session.get("theme", "light") }}';
+    if (savedTheme === 'dark') html.classList.add('dark');
+    else if (savedTheme === 'purple') html.classList.add('purple-theme');
+    themeIcon.setAttribute('data-feather', savedTheme === 'dark' ? 'sun' : 'moon');
+    feather.replace();
+
+    themeToggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      const newTheme = html.classList.contains('dark') ? 'dark' : 'light';
+      localStorage.setItem('theme', newTheme);
+      themeIcon.setAttribute('data-feather', newTheme === 'dark' ? 'sun' : 'moon');
+      feather.replace();
+    });
+
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const setSidebarState = () => {
+      if (window.innerWidth >= 1024) {
+        sidebar.classList.add('lg:flex');
+        sidebar.classList.remove('sidebar-visible');
+      } else {
+        sidebar.classList.remove('lg:flex');
+      }
+    };
+    setSidebarState();
+    sidebarToggle.addEventListener('click', () => {
+      const isVisible = sidebar.classList.toggle('sidebar-visible');
+      const icon = sidebarToggle.querySelector('i');
+      icon.setAttribute('data-feather', isVisible ? 'x' : 'menu');
+      feather.replace();
+    });
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 1024 && sidebar.classList.contains('sidebar-visible') && 
+          !sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+        sidebar.classList.remove('sidebar-visible');
+        const icon = sidebarToggle.querySelector('i');
+        icon.setAttribute('data-feather', 'menu');
+        feather.replace();
+      }
+    });
+    window.addEventListener('resize', setSidebarState);
+
+    const collapseBtn = document.getElementById('collapseSidebar');
+    const mainSection = document.querySelector('main');
+    collapseBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      mainSection.classList.toggle('expanded');
+      const icon = collapseBtn.querySelector('i');
+      icon.setAttribute('data-feather', sidebar.classList.contains('collapsed') ? 'chevron-right' : 'chevron-left');
+      feather.replace();
+    });
+
+    // === PWA: Register Service Worker ===
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js')
+          .then(reg => console.log('SW registered: ', reg))
+          .catch(err => console.log('SW registration failed: ', err));
+      });
+    }
+
+    // Optional: Prompt for install
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Show install button in UI (e.g., add to header)
+      const installBtn = document.getElementById('installPWA');
+      if (installBtn) {
+        installBtn.style.display = 'inline-block';
+        installBtn.addEventListener('click', () => {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(() => deferredPrompt = null);
+        });
+      }
+    });
+
+    // === CHAT & UPLOAD LOGIC (Enhanced: Avatars, drag-drop) ===
+    const chatbox = document.getElementById('chatbox');
+    const welcomeMessage = document.getElementById('welcome-message');
+    const chatForm = document.getElementById('chatForm');
+    const queryInput = document.getElementById('queryInput');
+    const sendButton = document.getElementById('sendButton');
+    const clearButton = document.getElementById('clearButton');
+    const fileForm = document.getElementById('fileForm');
+    const uploadStatus = document.getElementById('upload-status');
+    const fileNameLabel = document.getElementById('file-name');
+    const fileInput = document.getElementById('fileInput');
+    const newChatButton = document.getElementById('newChatButton');
+    const historyContainer = document.getElementById('history-container');
+    const historyDropdown = document.getElementById('history-dropdown');
+    const historySearch = document.getElementById('history-search');
+
+    let currentHistoryItem = null;
+
+    // ENHANCED: Format timestamp to relative time (like ChatGPT) with full date for clarity
+    function formatRelativeTime(isoString) {
+      const now = new Date();
+      const date = new Date(isoString);
+      const diffMs = now - date;
+      if (diffMs < 0) {
+        // Handle future dates
+        const futureDiffMins = Math.floor(-diffMs / 60000);
+        if (futureDiffMins < 60) return `in ${futureDiffMins}m`;
+        const futureDiffHours = Math.floor(futureDiffMins / 60);
+        if (futureDiffHours < 24) return `in ${futureDiffHours}h`;
+        return `in the future`;
+      }
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMins / 60);
+      const diffDays = Math.floor(diffHours / 24);
+
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // Drag-drop for upload
+    const uploadZone = document.querySelector('.upload-zone');
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file && (file.type === 'application/pdf' || file.type === 'text/plain')) {
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+      }
+    });
+
+    queryInput.addEventListener('input', () => {
+      clearButton.classList.toggle('hidden', queryInput.value.length === 0);
+    });
+    clearButton.addEventListener('click', () => {
+      queryInput.value = ''; clearButton.classList.add('hidden'); queryInput.focus();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        fileNameLabel.innerHTML = `<span class="text-primary font-semibold flex items-center justify-center gap-2">
+          <i data-feather="file-text" class="w-4 h-4"></i> ${file.name}</span>`;
+        fileForm.querySelector('button[type="submit"]').disabled = false;
+      } else {
+        fileNameLabel.textContent = "No file selected – chat works without, but upload for precise sources!";
+        fileForm.querySelector('button[type="submit"]').disabled = true;
+      }
+      feather.replace();
+    });
+
+    function appendMessage(sender, text, sources = [], isMarkdown = true, speak = false) {
+      const msg = document.createElement('div');
+      msg.className = `chat-message flex ${sender === 'user' ? 'justify-end space-x-3 space-x-reverse' : 'justify-start space-x-3'} fade-in items-start`;
+
+      // Avatar
+      const avatar = document.createElement('div');
+      avatar.className = `chat-avatar ${sender === 'user' ? 'user-avatar' : 'bot-avatar'}`;
+      avatar.textContent = sender === 'user' ? 'You' : 'DB';
+
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'max-w-4xl bg-gradient-to-r from-primary to-secondary text-white p-6 rounded-3xl rounded-br-none shadow-xl order-2'
+        : 'max-w-4xl bg-white/80 dark:bg-gray-800/80 text-gray-900 dark:text-gray-100 p-6 rounded-3xl rounded-bl-none shadow-xl order-1 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 bot-message';
+
+      if (sender === 'bot' && isMarkdown) {
+        bubble.innerHTML = marked.parse(text || 'No response.');
+      } else {
+        bubble.textContent = text;
+      }
+
+      // Sources
+      if (sender === 'bot' && sources.length > 0) {
+        const srcDiv = document.createElement('div');
+        srcDiv.className = 'sources-list';
+        srcDiv.innerHTML = '<strong>Sources:</strong> ' + 
+          sources.map(s => `<a href="#" class="hover:underline">${s}</a>`).join(', ');
+        bubble.appendChild(srcDiv);
+      }
+
+      if (sender === 'user') {
+        msg.appendChild(bubble);
+        msg.appendChild(avatar);
+      } else {
+        msg.appendChild(avatar);
+        msg.appendChild(bubble);
+      }
+
+      chatbox.appendChild(msg);
+      chatbox.scrollTop = chatbox.scrollHeight;
+      setTimeout(() => chatbox.scrollTop = chatbox.scrollHeight + 20, 150);
+
+      if (sender === 'bot') {
+        queryInput.focus();
+      }
+
+      // Voice Output
+      if (sender === 'bot' && speak) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9; // Slower for clarity
+        speechSynthesis.speak(utterance);
+        const voiceOutputBtn = document.getElementById('voiceOutputBtn');
+        voiceOutputBtn.classList.remove('hidden'); // Show speaker icon
+      }
+    }
+
+    function clearChatbox() {
+      chatbox.innerHTML = '';
+      welcomeMessage.style.display = 'flex';
+    }
+
+    async function loadChat(sessionId) {
+      try {
+        const res = await fetch(`/load_chat/${sessionId}`);
+        const data = await res.json();
+        if (data.error) {
+          console.error(data.error);
+          return;
+        }
+        clearChatbox();
+        welcomeMessage.style.display = 'none';
+        data.messages.forEach(msg => {
+          appendMessage(msg.is_user ? 'user' : 'bot', msg.content, [], !msg.is_user);
+        });
+        document.querySelectorAll('.history-item').forEach(item => {
+          item.classList.toggle('active', parseInt(item.dataset.id) === sessionId);
+        });
+      } catch (error) {
+        console.error('Error loading chat:', error);
+      }
+    }
+
+    // ENHANCED: fetchHistory with previews, timestamps, relative time, and better grouping
+    async function fetchHistory(searchTerm = '') {
+      try {
+        const res = await fetch('/get_history');
+        if (res.status === 401) {
+          historyContainer.innerHTML = '<p class="text-sm text-gray-500">Login to see history.</p>';
+          return;
+        }
+        const data = await res.json();
+        historyContainer.innerHTML = '';
+        let hasItems = false;
+        for (const [group, sessions] of Object.entries(data.groups)) {
+          const filteredSessions = sessions.filter(s => 
+            !searchTerm || s.title.toLowerCase().includes(searchTerm.toLowerCase())
+          );
+          if (filteredSessions.length === 0) continue;
+          hasItems = true;
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'history-group';
+          const header = document.createElement('h4');
+          header.className = group === 'Pinned' ? 'expanded' : ''; // Auto-expand Pinned
+          const groupIcon = group === 'Pinned' ? 'star' : 'calendar';
+          header.innerHTML = `<i data-feather="${groupIcon}" class="w-4 h-4 group-icon"></i> ${group}`;
+          header.addEventListener('click', () => {
+            const list = header.nextElementSibling;
+            list.classList.toggle('show');
+            header.classList.toggle('expanded');
+            const icon = header.querySelector('i.group-icon');
+            icon.setAttribute('data-feather', list.classList.contains('show') ? (groupIcon === 'star' ? 'star' : 'chevron-up') : (groupIcon === 'star' ? 'star' : 'chevron-down'));
+            feather.replace();
+          });
+          groupDiv.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'history-list' + (group === 'Pinned' ? ' show' : '');
+          filteredSessions.forEach(s => {
+            const item = document.createElement('div');
+            item.className = `history-item ${s.pinned ? 'pinned' : ''}`;
+            item.dataset.id = s.id;
+            const pinBadge = s.pinned ? '<span class="pin-badge">★</span>' : '';
+            const timestamp = formatRelativeTime(s.last_updated);
+            const fullDate = new Date(s.last_updated).toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric' 
+            });
+            // Preview: Truncate title or first message (simulate with title for now; enhance backend if needed)
+            const preview = s.title.length > 50 ? s.title.substring(0, 50) + '...' : s.title;
+            item.innerHTML = `
+              <div class="flex items-start justify-between w-full">
+                <div class="flex-1 min-w-0">
+                  <span class="title block">${s.title}</span>
+                  <span class="preview">${preview}</span>
+                  <div class="meta">
+                    <span class="timestamp">${timestamp} • ${fullDate}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 ml-2 flex-shrink-0">
+                  ${pinBadge}
+                  <i data-feather="more-vertical" class="w-4 h-4 history-dots"></i>
+                </div>
+              </div>
+            `;
+            item.addEventListener('click', (e) => {
+              if (e.target.closest('.history-dots')) return;
+              loadChat(s.id);
+            });
+            list.appendChild(item);
+          });
+          groupDiv.appendChild(list);
+          historyContainer.appendChild(groupDiv);
+        }
+        if (!hasItems && searchTerm) {
+          historyContainer.innerHTML = '<p class="text-sm text-gray-500 text-center italic py-8">No chats match your search.</p>';
+        } else if (!hasItems) {
+          historyContainer.innerHTML = '<p class="text-sm text-gray-500 text-center italic py-8">No chats yet. Start one!</p>';
+        }
+        feather.replace();
+        attachHistoryDropdowns();
+      } catch (error) {
+        console.error('Error fetching history:', error);
+        historyContainer.innerHTML = '<p class="text-sm text-red-500">Error loading history.</p>';
+      }
+    }
+
+    // Search listener
+    historySearch.addEventListener('input', (e) => {
+      fetchHistory(e.target.value);
+    });
+
+    // ENHANCED: Modal Management Functions
+    function showModal(modalId, titleText = '', bodyText = '') {
+      const modal = document.getElementById(modalId);
+      const header = modal.querySelector('.modal-header');
+      const body = modal.querySelector('.modal-body');
+      if (titleText) header.innerHTML = titleText; // Allow HTML for icons
+      if (bodyText) body.textContent = bodyText;
+      modal.classList.add('show');
+      document.body.style.overflow = 'hidden'; // Prevent scroll
+    }
+
+    function hideModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+      document.body.style.overflow = ''; // Restore scroll
+    }
+
+    function attachHistoryDropdowns() {
+      const dots = document.querySelectorAll('.history-dots');
+      const dropdown = historyDropdown;
+      let currentTarget = null;
+
+      dots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const item = dot.closest('.history-item');
+          currentHistoryItem = item;
+          const rect = item.getBoundingClientRect();
+          dropdown.style.top = `${rect.bottom + window.scrollY}px`;
+          dropdown.style.left = `${rect.left + window.scrollX}px`;
+          dropdown.style.display = 'block';
+          currentTarget = dot;
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#history-dropdown') && !e.target.closest('.history-dots')) {
+          dropdown.style.display = 'none';
+        }
+      });
+
+      dropdown.querySelectorAll('.history-dropdown-item').forEach(actionItem => {
+        actionItem.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const action = actionItem.dataset.action;
+          const sessionId = parseInt(currentHistoryItem.dataset.id);
+          dropdown.style.display = 'none'; // Hide dropdown first
+
+          if (action === 'rename') {
+            const currentTitle = currentHistoryItem.querySelector('.title').textContent;
+            document.getElementById('rename-input').value = currentTitle;
+            showModal('rename-modal', '<i data-feather="edit-3" class="w-5 h-5 text-primary"></i>Rename Chat', `Enter a new name for "${currentTitle}":`);
+            feather.replace(); // Re-render icons in modal
+          } else if (action === 'delete') {
+            const currentTitle = currentHistoryItem.querySelector('.title').textContent;
+            showModal('delete-modal', '<i data-feather="trash-2" class="w-5 h-5 text-red-500"></i>Delete Chat', `Are you sure you want to delete "${currentTitle}"? This cannot be undone.`);
+            feather.replace(); // Re-render icons in modal
+          } else if (action === 'pin') {
+            const res = await fetch(`/pin_session/${sessionId}`, { method: 'POST' });
+            if (res.ok) {
+              fetchHistory(historySearch.value);
+            }
+          }
+        });
+      });
+
+      // Rename Modal Handlers
+      document.getElementById('rename-cancel').addEventListener('click', () => hideModal('rename-modal'));
+      document.getElementById('rename-confirm').addEventListener('click', async () => {
+        const newTitle = document.getElementById('rename-input').value.trim();
+        if (!newTitle || newTitle.length > 100) return; // Basic validation
+        const sessionId = parseInt(currentHistoryItem.dataset.id);
+        const res = await fetch(`/rename_session/${sessionId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: newTitle })
+        });
+        if (res.ok) {
+          fetchHistory(historySearch.value);
+        } else {
+          alert('Failed to rename. Please try again.'); // Fallback
+        }
+        hideModal('rename-modal');
+      });
+
+      // Delete Modal Handlers
+      document.getElementById('delete-cancel').addEventListener('click', () => hideModal('delete-modal'));
+      document.getElementById('delete-confirm').addEventListener('click', async () => {
+        const sessionId = parseInt(currentHistoryItem.dataset.id);
+        const res = await fetch(`/delete_session/${sessionId}`, { method: 'DELETE' });
+        if (res.ok) {
+          fetchHistory(historySearch.value);
+          clearChatbox();
+        } else {
+          alert('Failed to delete. Please try again.'); // Fallback
+        }
+        hideModal('delete-modal');
+      });
+
+      // Close modals on outside click/ESC
+      ['rename-modal', 'delete-modal'].forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) hideModal(modalId);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hideModal('rename-modal');
+          hideModal('delete-modal');
+        }
+      });
+    }
+
+    // Voice Input/Output
+    const voiceInputBtn = document.getElementById('voiceInputBtn');
+    const voiceOutputBtn = document.getElementById('voiceOutputBtn');
+    if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      voiceInputBtn.addEventListener('click', () => {
+        recognition.start();
+        voiceInputBtn.innerHTML = '<i data-feather="mic-off" class="w-5 h-5"></i>'; // Visual feedback
+        queryInput.placeholder = 'Listening... Speak your query!';
+        feather.replace();
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        queryInput.value = transcript;
+        clearButton.classList.remove('hidden');
+        voiceInputBtn.innerHTML = '<i data-feather="mic" class="w-5 h-5"></i>';
+        queryInput.focus();
+        feather.replace();
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Voice error:', event.error);
+        voiceInputBtn.innerHTML = '<i data-feather="mic" class="w-5 h-5"></i>';
+        queryInput.placeholder = 'Voice input failed—type instead.';
+        feather.replace();
+      };
+
+      recognition.onend = () => {
+        voiceInputBtn.innerHTML = '<i data-feather="mic" class="w-5 h-5"></i>';
+        queryInput.placeholder = 'Ask anything... (e.g., \'Summarize chapter 3\' after upload)';
+        feather.replace();
+      };
+    } else {
+      voiceInputBtn.style.display = 'none'; // Hide if no support
+    }
+
+    voiceOutputBtn.addEventListener('click', () => {
+      speechSynthesis.cancel(); // Stop if playing
+      voiceOutputBtn.classList.add('hidden');
+    });
+
+    // Initial load
+    fetchHistory();
+    const currentSessionId = '{{ session.get("current_chat_session_id") }}';
+    if (currentSessionId && currentSessionId !== 'None') {
+      loadChat(parseInt(currentSessionId));
+    } else {
+      appendMessage('bot', 'Hi! I\'m DocuBot, your AI study companion. Ask me anything—general questions, explanations, or document analysis. Ready to dive in?', [], false);
+      welcomeMessage.style.display = 'none';
+    }
+
+    newChatButton.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/new_chat', { method: 'POST' });
+        const data = await res.json();
+        if (data.error) {
+          console.error(data.error);
+          return;
+        }
+        clearChatbox();
+        welcomeMessage.style.display = 'none';
+        appendMessage('bot', 'Fresh chat started! What\'s on your mind today?', [], false);
+        fetchHistory(historySearch.value);
+      } catch (error) {
+        console.error('Error starting new chat:', error);
+      }
+    });
+
+    fileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!fileInput.files[0]) return;
+
+      const formData = new FormData(fileForm);
+      const submitBtn = fileForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i data-feather="loader" class="w-4 h-4 inline mr-2 animate-spin"></i> Processing...';
+      uploadStatus.innerHTML = `<span class="text-cyan-600 dark:text-cyan-400 font-semibold flex items-center gap-2">
+        <i data-feather="loader" class="w-4 h-4 animate-spin"></i> Analyzing your document...</span>`;
+      feather.replace();
+
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          uploadStatus.innerHTML = `<span class="text-green-600 dark:text-green-400 font-semibold flex items-center gap-2">
+            <i data-feather="check-circle" class="w-4 h-4"></i> Document loaded – Enhanced mode activated!</span>`;
+          appendMessage('bot', `Excellent! I've analyzed "${data.message}". Now I can provide precise, sourced responses. What would you like to explore?`);
+          location.reload();
+        } else {
+          uploadStatus.innerHTML = `<span class="text-red-600 dark:text-red-400 font-semibold flex items-center gap-2">
+            <i data-feather="alert-triangle" class="w-4 h-4"></i> ${data.message}</span>`;
+        }
+      } catch (error) {
+        uploadStatus.innerHTML = `<span class="text-red-600 dark:text-red-400 font-semibold flex items-center gap-2">
+          <i data-feather="alert-triangle" class="w-4 h-4"></i> Network error. Please try again.</span>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+        feather.replace();
+      }
+    });
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = queryInput.value.trim();
+      if (!query) return;
+
+      appendMessage('user', query, [], false);
+      queryInput.value = '';
+      clearButton.classList.add('hidden');
+      sendButton.disabled = true;
+      sendButton.innerHTML = '<i data-feather="loader" class="w-6 h-6 text-white animate-spin"></i>';
+      welcomeMessage.style.display = 'none';
+
+      const typing = document.createElement('div');
+      typing.className = 'chat-message flex justify-start space-x-3 fade-in items-start';
+      typing.innerHTML = `
+        <div class="chat-avatar bot-avatar">DB</div>
+        <div class="max-w-4xl bg-white/80 dark:bg-gray-800/80 p-6 rounded-3xl rounded-bl-none shadow-xl backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 flex items-center gap-3">
+          <div class="flex gap-1"><div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+          <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0.1s"></div>
+          <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0.2s"></div></div>
+          <span class="text-base text-gray-500 dark:text-gray-400">DocuBot is thinking...</span>
+        </div>`;
+      chatbox.appendChild(typing);
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        const data = await res.json();
+        chatbox.removeChild(typing);
+        appendMessage('bot', data.answer || 'No response available.', data.sources || [], true); // Enable speak
+        fetchHistory(historySearch.value);
+      } catch (error) {
+        chatbox.removeChild(typing);
+        appendMessage('bot', 'Sorry, a network error occurred. Please try again.', []);
+      } finally {
+        sendButton.disabled = false;
+        sendButton.innerHTML = '<i data-feather="send" class="w-6 h-6 text-white rotate-45 -mr-1"></i>';
+        feather.replace();
+      }
+    });
+
+    queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    queryInput.focus();
+  </script>
+</body>
+</html>

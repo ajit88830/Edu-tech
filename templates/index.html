@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdTech-AI - AI Research Assistant for Students</title>
+    <link rel="icon" href="/static/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#6366f1',
+                        accent: '#10b981',
+                        'gray-50': '#f9fafb',
+                        'gray-100': '#f3f4f6',
+                        'gray-200': '#e5e7eb',
+                        'gray-700': '#374151',
+                        'gray-900': '#111827',
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                        'card': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                        'glow': '0 0 20px rgba(79, 70, 229, 0.4)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .hero-gradient {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+        }
+        .pipeline-step {
+            transition: all 0.4s ease;
+        }
+        .pipeline-step:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        .chunk-card {
+            transition: all 0.3s ease;
+            transform: scale(0.92);
+        }
+        .chunk-card:hover {
+            transform: scale(1);
+            z-index: 10;
+        }
+        .chatbot-orb {
+            animation: pulse-slow 2s infinite;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .divider-wave {
+            fill: #f9fafb;
+        }
+        .cta-glow:hover {
+            animation: none;
+            box-shadow: 0 0 30px rgba(79, 70, 229, 0.6);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-900 bg-white">
+
+<!-- Navigation -->
+<nav class="fixed top-0 w-full bg-white/95 backdrop-blur-sm z-50 shadow-sm border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 flex items-center space-x-2">
+                    <div class="w-9 h-9 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i data-lucide="brain" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">EdTech-AI</span>
+                </div>
+                <div class="hidden md:ml-10 md:flex md:space-x-8">
+                    <a href="/" class="text-primary font-semibold border-b-2 border-primary pb-1">Home</a>
+                    <a href="#how-it-works" class="text-gray-600 hover:text-primary transition">How it Works</a>
+                    <a href="#features" class="text-gray-600 hover:text-primary transition">Features</a>
+                    <a href="#pricing" class="text-gray-600 hover:text-primary transition">Pricing</a>
+                    <a href="#about" class="text-gray-600 hover:text-primary transition">About</a>
+                </div>
+            </div>
+            <div class="hidden md:flex md:items-center md:space-x-3">
+                {% if session.get('loggedin') %}
+                    <a href="/dashboard" class="bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-indigo-700 transition shadow-md">Dashboard</a>
+                    <a href="/logout" class="text-gray-700 hover:text-primary font-medium transition">Logout</a>
+                {% else %}
+                    <a href="/login" class="text-gray-700 hover:text-primary font-medium transition">Sign In</a>
+                    <a href="/signup" class="bg-primary text-white px-5 py-2.5 rounded-lg font-medium hover:bg-indigo-700 transition shadow-md">Sign Up</a>
+                {% endif %}
+            </div>
+            <button class="md:hidden p-2" id="mobile-menu-btn">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+    <div class="md:hidden hidden" id="mobile-menu">
+        <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t">
+            <a href="/" class="block px-3 py-2 text-primary font-semibold">Home</a>
+            <a href="#how-it-works" class="block px-3 py-2 text-gray-600">How it Works</a>
+            <a href="#features" class="block px-3 py-2 text-gray-600">Features</a>
+            <a href="#pricing" class="block px-3 py-2 text-gray-600">Pricing</a>
+            <a href="#about" class="block px-3 py-2 text-gray-600">About</a>
+            {% if session.get('loggedin') %}
+                <a href="/dashboard" class="block px-3 py-2 text-primary font-medium">Dashboard</a>
+                <a href="/logout" class="block px-3 py-2 text-gray-600">Logout</a>
+            {% else %}
+                <a href="/login" class="block px-3 py-2 text-gray-600">Sign In</a>
+                <a href="/signup" class="block px-3 py-2 text-primary font-medium">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-gradient pt-28 pb-20 overflow-hidden relative">
+    <div class="absolute inset-0 opacity-30">
+        <div class="absolute top-20 left-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-secondary/20 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+            <div class="lg:col-span-6 text-center lg:text-left" data-aos="fade-up">
+                <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight">
+                    <span class="block">AI Research</span>
+                    <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Assistant</span>
+                    <span class="block mt-2">for Students</span>
+                </h1>
+                <p class="mt-6 text-xl text-gray-600 max-w-2xl mx-auto lg:mx-0">
+                    EdTech-AI uses <strong>RAG</strong> to deliver <strong>accurate, cited answers</strong> from your notes, papers, and textbooks — in seconds.
+                </p>
+                <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="/signup" class="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-primary to-secondary text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 cta-glow">
+                        <i data-lucide="rocket" class="w-5 h-5 mr-2"></i>
+                        Start Free Trial
+                    </a>
+                    <a href="#features" class="inline-flex items-center justify-center px-8 py-4 bg-white text-primary font-semibold rounded-xl shadow-md hover:shadow-lg border border-gray-200 transition">
+                        <i data-lucide="zap" class="w-5 h-5 mr-2"></i>
+                        Explore Features
+                    </a>
+                </div>
+            </div>
+            <div class="mt-16 lg:mt-0 lg:col-span-6" data-aos="fade-left" data-aos-delay="200">
+                <div class="relative mx-auto max-w-lg">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-secondary/20 blur-3xl transform -rotate-6 scale-110"></div>
+                    <img src="https://www.shutterstock.com/image-vector/artificial-intelligence-school-education-concept-600nw-2540270407.jpg" 
+                             alt="AI assisting in education with a digital screen and student illustration"
+                         class="relative rounded-2xl shadow-2xl ring-1 ring-black/5 transform hover:scale-105 transition duration-500">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Wave Divider -->
+<div class="bg-white">
+    <svg class="w-full h-12 text-gray-50 divider-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,0C240,60 720,120 1440,60L1440,120L0,120Z"></path>
+    </svg>
+</div>
+
+<!-- How It Works: RAG Pipeline -->
+<section id="how-it-works" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center" data-aos="fade-up">
+            <span class="text-sm font-semibold text-primary uppercase tracking-wider">The Core Technology</span>
+            <h2 class="mt-3 text-4xl sm:text-5xl font-extrabold text-gray-900">RAG Pipeline in Action</h2>
+            <p class="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
+                From document upload to cited AI answers — in 3 intelligent layers.
+            </p>
+        </div>
+
+        <div class="mt-16 grid gap-8 lg:grid-cols-3" data-aos="fade-up" data-aos-delay="100">
+            <!-- Step 1: Ingestion -->
+            <div class="pipeline-step bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-2xl shadow-soft hover:shadow-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                    </div>
+                    <span class="ml-3 text-sm font-semibold text-primary uppercase">Layer 1</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">Data Ingestion</h3>
+                <p class="mt-3 text-gray-600">
+                    PDFs & TXT files are split, embedded, and indexed in <strong>Pinecone</strong> for instant retrieval.
+                </p>
+            </div>
+
+            <!-- Step 2: Retrieval -->
+            <div class="pipeline-step bg-gradient-to-br from-amber-50 to-orange-50 p-8 rounded-2xl shadow-soft hover:shadow-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="search" class="w-6 h-6"></i>
+                    </div>
+                    <span class="ml-3 text-sm font-semibold text-amber-600 uppercase">Layer 2</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">Context Retrieval</h3>
+                <p class="mt-3 text-gray-600">
+                    Your question triggers a <strong>vector search</strong> to fetch only the most relevant chunks.
+                </p>
+            </div>
+
+            <!-- Step 3: Generation -->
+            <div class="pipeline-step bg-gradient-to-br from-emerald-50 to-teal-50 p-8 rounded-2xl shadow-soft hover:shadow-card">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <span class="ml-3 text-sm font-semibold text-emerald-600 uppercase">Layer 3</span>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">AI Generation</h3>
+                <p class="mt-3 text-gray-600">
+                    GPT-4o-mini synthesizes a <strong>cited, accurate answer</strong> using retrieved context.
+                </p>
+            </div>
+        </div>
+
+        <!-- Visual Pipeline -->
+        <div class="mt-16 bg-gray-50/50 p-8 rounded-2xl" data-aos="zoom-in" data-aos-delay="300">
+            <div class="text-center mb-6">
+                <h4 class="text-lg font-semibold text-gray-800">"Summarize quantum entanglement from my notes"</h4>
+            </div>
+            <div class="flex justify-center items-center space-x-6 overflow-x-auto py-4">
+                <div class="chunk-card bg-white p-4 rounded-lg shadow-md border border-gray-200">
+                    <p class="text-xs font-bold text-gray-700">Chunk 1</p>
+                    <div class="h-1.5 bg-gray-200 rounded-full mt-2 w-16"></div>
+                    <div class="h-1.5 bg-gray-200 rounded-full mt-1 w-20"></div>
+                    <div class="h-2 bg-amber-400 rounded mt-2 w-14"></div>
+                </div>
+                <i data-lucide="arrow-right" class="w-8 h-8 text-primary animate-pulse"></i>
+                <div class="chunk-card bg-white p-4 rounded-lg shadow-md border border-amber-400 ring-2 ring-amber-200">
+                    <p class="text-xs font-bold text-amber-600">Most Relevant</p>
+                    <div class="h-1.5 bg-gray-200 rounded-full mt-2 w-24"></div>
+                    <div class="h-1.5 bg-gray-200 rounded-full mt-1 w-20"></div>
+                    <div class="h-2 bg-amber-500 rounded mt-2 w-full"></div>
+                </div>
+                <i data-lucide="arrow-right" class="w-8 h-8 text-primary animate-pulse"></i>
+                <div class="bg-gradient-to-r from-primary to-secondary text-white p-4 rounded-lg shadow-lg">
+                    <p class="text-sm font-semibold">AI Answer with Citation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center" data-aos="fade-up">
+            <h2 class="text-4xl sm:text-5xl font-extrabold text-gray-900">Powerful Study Tools</h2>
+            <p class="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
+                Everything you need to learn faster and retain more.
+            </p>
+        </div>
+        <div class="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <div class="bg-white p-8 rounded-2xl shadow-soft hover:shadow-card transition" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-14 h-14 bg-primary/10 text-primary rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="file-text" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Document Q&A</h3>
+                <p class="mt-3 text-gray-600">Ask anything about your uploaded notes.</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-soft hover:shadow-card transition" data-aos="fade-up" data-aos-delay="200">
+                <div class="w-14 h-14 bg-emerald-500/10 text-emerald-600 rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Flashcards</h3>
+                <p class="mt-3 text-gray-600">Auto-generate from any document.</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-soft hover:shadow-card transition" data-aos="fade-up" data-aos-delay="300">
+                <div class="w-14 h-14 bg-amber-500/10 text-amber-600 rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="map" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Study Roadmaps</h3>
+                <p class="mt-3 text-gray-600">AI-planned weekly study paths.</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-soft hover:shadow-card transition" data-aos="fade-up" data-aos-delay="400">
+                <div class="w-14 h-14 bg-purple-500/10 text-purple-600 rounded-xl flex items-center justify-center mb-5">
+                    <i data-lucide="message-square" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Chat History</h3>
+                <p class="mt-3 text-gray-600">Pin, rename, and revisit past sessions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section id="pricing" class="py-20 bg-gradient-to-br from-primary to-secondary">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-4xl sm:text-5xl font-extrabold text-white">Start Learning Smarter Today</h2>
+        <p class="mt-4 text-xl text-indigo-100 max-w-2xl mx-auto">
+            Join 50,000+ students already using AI to ace their exams.
+        </p>
+        <div class="mt-10">
+            <a href="/signup" class="inline-flex items-center px-8 py-4 bg-white text-primary font-bold rounded-xl shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300">
+                <i data-lucide="zap" class="w-6 h-6 mr-2"></i>
+                Get Started Free
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About -->
+<section id="about" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div data-aos="fade-right">
+                <h2 class="text-4xl font-extrabold text-gray-900">Built for Students, by Educators</h2>
+                <p class="mt-6 text-lg text-gray-600">
+                    EdTech-AI combines <strong>cutting-edge RAG</strong> with <strong>intuitive UX</strong> to make AI actually useful in the classroom.
+                </p>
+                <ul class="mt-8 space-y-4">
+                    <li class="flex items-start">
+                        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-500 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700">No hallucinations — answers are grounded in your content</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-500 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700">Works offline after upload</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i data-lucide="check-circle" class="w-6 h-6 text-emerald-500 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700">Privacy-first: your documents stay yours</span>
+                    </li>
+                </ul>
+            </div>
+            <div data-aos="fade-left">
+                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                     alt="Students collaborating with AI" 
+                     class="rounded-2xl shadow-xl">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Floating Chatbot -->
+<!-- Enhanced Floating Chatbot -->
+<div class="fixed bottom-6 right-6 z-50 chatbot-container">
+    <button class="chatbot-toggle w-14 h-14 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-all duration-200 chatbot-orb" aria-label="Toggle chatbot">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <span class="absolute -top-1 -right-1 w-4 h-4 bg-accent rounded-full animate-ping"></span>
+    </button>
+
+    <div class="chatbot-window hidden flex-col w-80 md:w-96 bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl overflow-hidden border border-gray-200 max-h-[80vh]">
+        <!-- Header with Menu -->
+        <div class="chatbot-header bg-gradient-to-r from-primary to-secondary text-white p-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="https://png.pngtree.com/png-vector/20240628/ourmid/pngtree-3d-robot-png-image_12841934.png" alt="EdTech-AI Assistant" class="w-10 h-10 rounded-full">
+                <div>
+                    <h3 class="font-semibold text-lg">EdTech-AI Assistant</h3>
+                    <p class="text-xs opacity-90">Online & Ready to Help ✨</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="chatbot-menu-btn" class="p-1 rounded hover:bg-white/20" aria-label="More options">
+                    <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                </button>
+                <button class="chatbot-close p-1 rounded hover:bg-white/20" aria-label="Close chat">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Dropdown -->
+        <div id="chatbot-menu" class="absolute top-16 right-4 bg-white rounded-lg shadow-lg py-2 hidden w-48 z-10 border">
+            <button id="new-chat" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center">
+                <i data-lucide="plus" class="w-4 h-4 mr-2"></i> New Chat
+            </button>
+            <button id="clear-chat" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center text-red-600">
+                <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i> Clear Chat
+            </button>
+            <div class="border-t mx-2 my-1"></div>
+            <button id="export-chat" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center">
+                <i data-lucide="download" class="w-4 h-4 mr-2"></i> Export Transcript
+            </button>
+            <button id="lang-toggle" class="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center">
+                <i data-lucide="globe" class="w-4 h-4 mr-2"></i> Switch Language
+            </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="p-3 bg-gray-50 border-b flex space-x-2 overflow-x-auto">
+            <button class="quick-action px-3 py-1.5 bg-white text-primary rounded-full text-xs font-medium border hover:bg-primary/10 transition" data-query="What are the main features?">
+                <i data-lucide="star" class="w-3 h-3 inline mr-1"></i> Features
+            </button>
+            <button class="quick-action px-3 py-1.5 bg-white text-primary rounded-full text-xs font-medium border hover:bg-primary/10 transition" data-query="How does pricing work?">
+                <i data-lucide="dollar-sign" class="w-3 h-3 inline mr-1"></i> Pricing
+            </button>
+            <button class="quick-action px-3 py-1.5 bg-white text-primary rounded-full text-xs font-medium border hover:bg-primary/10 transition" data-query="Give me a quick tour">
+                <i data-lucide="map" class="w-3 h-3 inline mr-1"></i> Tour
+            </button>
+            <button class="quick-action px-3 py-1.5 bg-white text-primary rounded-full text-xs font-medium border hover:bg-primary/10 transition" data-query="How do I sign up?">
+                <i data-lucide="user-plus" class="w-3 h-3 inline mr-1"></i> Sign Up
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatbot-messages" class="flex-1 p-4 space-y-4 overflow-y-auto max-h-64 bg-gradient-to-b from-white to-gray-50">
+            <div class="chatbot-message bot flex items-start space-x-2">
+                <img src="https://png.pngtree.com/png-clipart/20250124/original/pngtree-cute-robot-for-kids-png-image_20011299.png" alt="Bot" class="w-8 h-8 rounded-full flex-shrink-0">
+                <div class="bg-gray-100 text-gray-800 p-3 rounded-lg max-w-[80%]">
+                    <span>Hi! I'm your EdTech-AI guide. What can I help with today? 🚀</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chatbot-input-container p-3 border-t bg-white flex items-center space-x-2">
+            <input type="text" id="chatbot-input" class="chatbot-input flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none" placeholder="Type your message..." autocomplete="off">
+            <button id="chatbot-send" class="chatbot-send p-3 bg-primary hover:bg-indigo-600 text-white rounded-lg transition-colors flex-shrink-0">
+                <i data-lucide="send" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-gray-50 border-t">
+    <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <p class="text-gray-500">&copy; 2025 EdTech-AI. All rights reserved.</p>
+            <div class="mt-4 flex justify-center space-x-6">
+                <a href="#" class="text-gray-400 hover:text-primary"><i data-lucide="github" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-primary"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-primary"><i data-lucide="mail" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    lucide.createIcons();
+    AOS.init({ duration: 800, once: true });
+
+    // Mobile menu (unchanged)
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        const icon = menuBtn.querySelector('i');
+        icon.setAttribute('data-lucide', mobileMenu.classList.contains('hidden') ? 'menu' : 'x');
+        lucide.createIcons();
+    });
+
+    // === Enhanced Chatbot ===
+    const STORAGE_KEY = 'edtech-chat-memory';
+    let chatMemory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const toggleBtn = document.querySelector('.chatbot-toggle');
+    const closeBtn = document.querySelector('.chatbot-close');
+    const menuBtnEl = document.getElementById('chatbot-menu-btn');
+    const menuEl = document.getElementById('chatbot-menu');
+    const windowEl = document.querySelector('.chatbot-window');
+    const inputEl = document.getElementById('chatbot-input');
+    const sendBtn = document.getElementById('chatbot-send');
+    const messagesEl = document.getElementById('chatbot-messages');
+
+    // Toggle window
+    function toggleChat(open = null) {
+        const willOpen = open ?? windowEl.classList.contains('hidden');
+        windowEl.classList.toggle('hidden', !willOpen);
+        if (willOpen) {
+            inputEl.focus();
+            loadMemory(); // Restore chat history
+        } else {
+            saveMemory();
+        }
+    }
+
+    toggleBtn.addEventListener('click', () => toggleChat());
+    closeBtn.addEventListener('click', () => toggleChat(false));
+
+    // Menu toggle
+    menuBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuEl.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+        if (!menuEl.contains(e.target)) menuEl.classList.add('hidden');
+    });
+
+    // New Chat
+    document.getElementById('new-chat').addEventListener('click', () => {
+        if (confirm('Start a new chat? This will clear the current conversation.')) {
+            chatMemory = [];
+            messagesEl.innerHTML = `
+                <div class="chatbot-message bot flex items-start space-x-2">
+                    <img src="https://png.pngtree.com/png-clipart/20250124/original/pngtree-cute-robot-for-kids-png-image_20011299.png" alt="Bot" class="w-8 h-8 rounded-full">
+                    <div class="bg-gray-100 text-gray-800 p-3 rounded-lg max-w-[80%]">
+                        Fresh start! What's on your mind? 🚀
+                    </div>
+                </div>
+            `;
+            inputEl.focus();
+            menuEl.classList.add('hidden');
+        }
+    });
+
+    // Clear Chat
+    document.getElementById('clear-chat').addEventListener('click', () => {
+        if (confirm('Clear all messages?')) {
+            messagesEl.innerHTML = '';
+            chatMemory = [];
+            saveMemory();
+            menuEl.classList.add('hidden');
+            addBotMessage('Chat cleared! Ready for new questions. 😊');
+        }
+    });
+
+    // Export Transcript
+    document.getElementById('export-chat').addEventListener('click', () => {
+        const transcript = Array.from(messagesEl.children).map(el => el.textContent).join('\n---\n');
+        const blob = new Blob([transcript], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `edtech-chat-${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        menuEl.classList.add('hidden');
+    });
+
+    // Language Toggle (Tease multilingual – logs for now, extend to translate API)
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+        const lang = prompt('Enter language (e.g., Spanish, French):');
+        if (lang) {
+            addBotMessage(`Switching to ${lang}! (Demo: Future feature for real-time translation.) 🌍`);
+            menuEl.classList.add('hidden');
+        }
+    });
+
+    // Quick Actions
+    document.querySelectorAll('.quick-action').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const query = btn.dataset.query;
+            inputEl.value = query;
+            sendMessage();
+        });
+    });
+
+    // Memory management
+    function addToMemory(role, content) {
+        chatMemory.push({ role, content });
+        if (chatMemory.length > 10) chatMemory = chatMemory.slice(-10); // Keep last 10
+        saveMemory();
+    }
+
+    function saveMemory() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chatMemory));
+    }
+
+    function loadMemory() {
+        chatMemory.forEach(msg => {
+            const div = document.createElement('div');
+            div.className = msg.role === 'user' ? 'chatbot-message user flex justify-end' : 'chatbot-message bot flex items-start space-x-2';
+            div.innerHTML = msg.role === 'user' 
+                ? `<div class="bg-primary text-white p-3 rounded-lg max-w-[80%]">${msg.content}</div>`
+                : `
+                    <img src="https://png.pngtree.com/png-clipart/20250124/original/pngtree-cute-robot-for-kids-png-image_20011299.png" alt="Bot" class="w-8 h-8 rounded-full">
+                    <div class="bg-gray-100 text-gray-800 p-3 rounded-lg max-w-[80%]">${msg.content}</div>
+                  `;
+            messagesEl.appendChild(div);
+        });
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Add message helper
+    function addUserMessage(text) {
+        const div = document.createElement('div');
+        div.className = 'chatbot-message user flex justify-end mb-2';
+        div.innerHTML = `<div class="bg-primary text-white p-3 rounded-lg max-w-[80%]">${text}</div>`;
+        messagesEl.appendChild(div);
+        addToMemory('user', text);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function addBotMessage(text, isLoading = false) {
+        const div = document.createElement('div');
+        div.className = 'chatbot-message bot flex items-start space-x-2 mb-2';
+        div.innerHTML = `
+            <img src="https://png.pngtree.com/png-clipart/20250124/original/pngtree-cute-robot-for-kids-png-image_20011299.png" alt="Bot" class="w-8 h-8 rounded-full">
+            <div class="bg-gray-100 text-gray-800 p-3 rounded-lg max-w-[80%] ${isLoading ? 'typing-dots' : ''}">
+                ${isLoading ? '<span class="typing">Thinking<span>.</span><span>.</span><span>.</span></span>' : text}
+            </div>
+        `;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        if (isLoading) addToMemory('assistant', text); // Placeholder for loading
+        return div.querySelector('.bg-gray-100');
+    }
+
+    // Typing animation CSS (add to <style>)
+    const style = document.createElement('style');
+    style.textContent = `
+        .typing-dots .typing span { opacity: 0; animation: dot 1.5s infinite; }
+        .typing-dots .typing span:nth-child(2) { animation-delay: .2s; }
+        .typing-dots .typing span:nth-child(3) { animation-delay: .4s; }
+        @keyframes dot { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+    `;
+    document.head.appendChild(style);
+
+    // Send message with memory
+    async function sendMessage() {
+        const query = inputEl.value.trim();
+        if (!query) return;
+
+        addUserMessage(query);
+        const loadingEl = addBotMessage('', true);
+        inputEl.value = '';
+
+        // Build memory context
+        const memoryContext = chatMemory.slice(-5).map(m => `${m.role}: ${m.content}`).join('\n'); // Last 5 for context
+        const fullQuery = memoryContext ? `${memoryContext}\n\nCurrent question: ${query}` : query;
+
+        try {
+            const resp = await fetch('/website_chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: fullQuery })
+            });
+            const data = await resp.json();
+            loadingEl.innerHTML = data.answer || 'Sorry, something went wrong.';
+
+            // Auto-actions: Scroll to sections or open links
+            if (data.answer.includes('#features')) document.querySelector('#features')?.scrollIntoView({ behavior: 'smooth' });
+            if (data.answer.includes('/signup')) window.location.href = '/signup';
+
+            addToMemory('assistant', data.answer);
+        } catch (e) {
+            loadingEl.innerHTML = 'Oops! Network hiccup. Try again? 🔄';
+            addToMemory('assistant', 'Error: Network issue');
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+    // Welcome on first open
+    if (!chatMemory.length) {
+        setTimeout(() => {
+            if (windowEl.classList.contains('hidden')) return;
+            addBotMessage('Pro tip: Try the quick actions below or ask "What makes EdTech-AI special?" 🎯');
+        }, 1000);
+    }
+</script>
+</body>
+</html>

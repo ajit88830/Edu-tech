@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EdTech-AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#e6f3ff',
+                            100: '#bfdbfe',
+                            500: '#2563eb',
+                            600: '#1d4ed8',
+                            700: '#1e40af'
+                        },
+                        accent: {
+                            500: '#10b981',
+                            600: '#059669'
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
+                        'card-hover': '0 10px 15px -3px rgba(37, 99, 235, 0.2), 0 4px 6px -4px rgba(37, 99, 235, 0.1)'
+                    },
+                    borderRadius: {
+                        'xl': '1rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-hidden { transform: translateX(-100%); }
+        .gradient-bg { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+        }
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .password-strength {
+            height: 4px;
+            transition: all 0.3s ease;
+        }
+        .step-indicator {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .step-indicator.active {
+            background-color: #2563eb;
+            color: white;
+        }
+        .step-indicator.completed {
+            background-color: #10b981;
+            color: white;
+        }
+        .step-indicator.inactive {
+            background-color: #e5e7eb;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gradient-to-b from-primary-600 to-primary-700 text-white p-6 fixed h-full z-30 shadow-lg 
+                                transition-transform duration-300 ease-in-out md:translate-x-0 sidebar-hidden">
+        <div class="flex items-center space-x-3 mb-8">
+            <i data-lucide="brain" class="w-8 h-8"></i>
+            <h1 class="text-2xl font-bold">EdTech-AI</h1>
+        </div>
+        <nav class="space-y-2">
+            <a href="#" class="flex items-center space-x-3 p-3 rounded-xl bg-primary-100/20 text-white font-medium">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('AI_Chat') }}" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-primary-100/20 transition duration-150">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span>AI Chatbot</span>
+            </a>
+            <a href="{{ url_for('roadmap_page') }}" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-primary-100/20 transition duration-150">
+                <i data-lucide="map" class="w-5 h-5"></i>
+                <span>Learning Roadmap</span>
+            </a>
+            <a href="{{ url_for('flashcard_page') }}" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-primary-100/20 transition duration-150">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                <span>Flashcards</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 w-full pr-12">
+            <a href="{{ url_for('logout') }}" class="flex items-center space-x-3 p-3 rounded-xl hover:bg-red-500/20 text-red-300 hover:text-red-200 transition duration-150">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+                <span>Log Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 transition-all duration-300">
+        <!-- Header -->
+        <header class="sticky top-0 z-20 bg-white p-4 border-b border-gray-200 shadow-sm">
+            <div class="flex justify-between items-center max-w-7xl mx-auto">
+                <div class="flex items-center space-x-4">
+                    <button id="sidebar-toggle" class="md:hidden text-gray-700 hover:text-primary-600">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-800 md:hidden">Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700 font-medium hidden sm:block">{{ email }}</span>
+                    <div class="relative">
+                        <button id="profile-menu-button" class="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center text-white font-semibold text-lg hover:opacity-90 transition-opacity">
+                            {{ email[0] | upper }}
+                        </button>
+                        <!-- Profile Dropdown Menu -->
+                        <div id="profile-dropdown" class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-200">
+                            <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="my-profile-btn">
+                                <i data-lucide="user" class="w-4 h-4 mr-2"></i>
+                                My Profile
+                            </a>
+                            <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="settings-btn">
+                                <i data-lucide="settings" class="w-4 h-4 mr-2"></i>
+                                Settings
+                            </a>
+                            <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="help-support-btn">
+                                <i data-lucide="help-circle" class="w-4 h-4 mr-2"></i>
+                                Help & Support
+                            </a>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <a href="{{ url_for('logout') }}" class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                <i data-lucide="log-out" class="w-4 h-4 mr-2"></i>
+                                Sign Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="p-6 md:p-8 max-w-7xl mx-auto">
+            <!-- Welcome Section -->
+            <section class="mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-8 hidden md:block">Welcome to Your Learning Hub</h1>
+                <div class="bg-gradient-to-r from-primary-50 to-accent-50 p-8 rounded-xl shadow-card">
+                    <h2 class="text-2xl font-bold text-primary-700 mb-3">Hello, {{ email }}!</h2>
+                    <p class="text-gray-600 leading-relaxed">Dive into your personalized learning experience. Explore AI-powered tools to enhance your studies and track your progress.</p>
+                </div>
+            </section>
+
+            <!-- Quick Stats -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Roadmaps Created -->
+                <div class="bg-white p-6 rounded-xl shadow-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Roadmaps Created</p>
+                            <p class="text-2xl font-bold text-gray-900" id="roadmaps-count">0</p>
+                        </div>
+                        <div class="p-3 bg-primary-50 rounded-lg">
+                            <i data-lucide="map" class="w-6 h-6 text-primary-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-green-500 mr-1"></i>
+                            <span>Your learning journey</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Sessions -->
+                <div class="bg-white p-6 rounded-xl shadow-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Study Sessions</p>
+                            <p class="text-2xl font-bold text-gray-900" id="study-sessions">0</p>
+                        </div>
+                        <div class="p-3 bg-purple-50 rounded-lg">
+                            <i data-lucide="clock" class="w-6 h-6 text-purple-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i data-lucide="calendar" class="w-4 h-4 text-purple-500 mr-1"></i>
+                            <span>Consistent learning</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overall Progress -->
+                <div class="bg-white p-6 rounded-xl shadow-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Overall Progress</p>
+                            <p class="text-2xl font-bold text-gray-900" id="overall-progress">0%</p>
+                        </div>
+                        <div class="relative">
+                            <svg class="w-12 h-12 progress-ring" viewBox="0 0 100 100">
+                                <circle class="text-gray-200 stroke-current" stroke-width="10" cx="50" cy="50" r="40" fill="transparent"></circle>
+                                <circle class="text-primary-600 stroke-current progress-ring-circle" stroke-width="10" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i data-lucide="target" class="w-4 h-4 text-primary-500 mr-1"></i>
+                            <span>Towards your goals</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Tools Section -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- AI Chat Card -->
+                <div class="bg-white p-6 rounded-xl shadow-card hover:shadow-card-hover transition-all duration-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <i data-lucide="message-square" class="w-8 h-8 text-primary-600"></i>
+                        <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-full">AI Powered</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">AI Chat Assistant</h3>
+                    <p class="text-gray-600 text-sm mb-4">Get instant answers, summarize documents, and boost your studies with our AI assistant.</p>
+                    <a href="{{ url_for('AI_Chat') }}" class="inline-block bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 transition">Start Chatting</a>
+                </div>
+
+                <!-- Roadmap Card -->
+                <div class="bg-white p-6 rounded-xl shadow-card hover:shadow-card-hover transition-all duration-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <i data-lucide="map" class="w-8 h-8 text-primary-600"></i>
+                        <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Personalized</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Learning Roadmap</h3>
+                    <p class="text-gray-600 text-sm mb-4">Create tailored study plans from your notes or uploaded PDFs.</p>
+                    <a href="{{ url_for('roadmap_page') }}" class="inline-block bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 transition">Explore Roadmap</a>
+                </div>
+
+                <!-- Flashcard Card -->
+                <div class="bg-white p-6 rounded-xl shadow-card hover:shadow-card-hover transition-all duration-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <i data-lucide="layers" class="w-8 h-8 text-primary-600"></i>
+                        <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Smart Learning</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">AI Flashcards</h3>
+                    <p class="text-gray-600 text-sm mb-4">Generate flashcards from your study materials for efficient revision.</p>
+                    <a href="{{ url_for('flashcard_page') }}" class="inline-block bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 transition">Create Flashcards</a>
+                </div>
+            </section>
+
+            <!-- Recent Activity Section -->
+            <section class="mb-8">
+                <!-- Recent Roadmaps -->
+                <div class="bg-white rounded-xl shadow-card overflow-hidden">
+                    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <i data-lucide="map" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Recent Roadmaps
+                        </h3>
+                        <div class="relative">
+                            <button class="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors" id="roadmaps-menu-button">
+                                <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+                            </button>
+                            <div class="dropdown-menu absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-200" id="roadmaps-dropdown">
+                                <button class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50" id="clear-all-roadmaps">
+                                    <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                                    Clear All Roadmaps
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div id="recent-roadmaps" class="space-y-4">
+                            <div class="text-center py-8 text-gray-500">
+                                <i data-lucide="loader" class="w-8 h-8 mx-auto mb-2 animate-spin"></i>
+                                <p>Loading your roadmaps...</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="{{ url_for('roadmap_page') }}" class="text-primary-600 hover:text-primary-700 font-medium text-sm flex items-center justify-center">
+                                View All Roadmaps
+                                <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Chat History Section -->
+            <section class="bg-white rounded-xl shadow-card overflow-hidden">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                        <i data-lucide="message-square" class="w-5 h-5 mr-2 text-primary-600"></i>
+                        Recent AI Conversations
+                    </h3>
+                    <div class="relative">
+                        <button class="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors" id="chat-menu-button">
+                            <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+                        </button>
+                        <div class="dropdown-menu absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-200" id="chat-dropdown">
+                            <button class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50" id="clear-all-chats">
+                                <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                                Clear All Chats
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="recent-chats" class="space-y-4">
+                        <div class="text-center py-8 text-gray-500">
+                            <i data-lucide="loader" class="w-8 h-8 mx-auto mb-2 animate-spin"></i>
+                            <p>Loading your conversations...</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="{{ url_for('AI_Chat') }}" class="text-primary-600 hover:text-primary-700 font-medium text-sm flex items-center justify-center">
+                            Start New Conversation
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 py-6 border-t border-gray-200 text-center">
+            <p class="text-sm text-gray-500">&copy; 2025 EdTech-AI. All rights reserved.</p>
+        </footer>
+    </main>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i data-lucide="user" class="w-6 h-6 mr-2 text-primary-600"></i>
+                    Profile Management
+                </h3>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="relative">
+                        <div class="w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center text-white font-semibold text-2xl">
+                            {{ email[0] | upper }}
+                        </div>
+                        <button class="absolute bottom-0 right-0 w-7 h-7 bg-accent-500 rounded-full flex items-center justify-center text-white hover:bg-accent-600 transition-colors">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-900" id="current-name">{{ session.get('name', 'User') }}</h4>
+                        <p class="text-sm text-gray-500">{{ email }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Member since {{ session.get('join_date', '2024') }}</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Personal Information Section -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="user" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Personal Information
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" id="display-name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" value="{{ session.get('name', '') }}">
+                                <p class="text-xs text-gray-500 mt-1">This name will be displayed across the platform</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600" value="{{ email }}" readonly>
+                                <p class="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Learning Preferences -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="book-open" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Learning Preferences
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Learning Style</label>
+                                <select id="learning-preference" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                    <option value="visual">Visual Learner</option>
+                                    <option value="auditory">Auditory Learner</option>
+                                    <option value="reading">Reading/Writing Learner</option>
+                                    <option value="kinesthetic">Kinesthetic Learner</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Difficulty Level</label>
+                                <select id="difficulty-level" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Change Section -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="lock" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Change Password
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                                <input type="password" id="current-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                                <input type="password" id="new-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                <div class="mt-2 space-y-1">
+                                    <div class="flex space-x-2">
+                                        <div class="password-strength w-1/4 bg-gray-200 rounded-full" id="strength-1"></div>
+                                        <div class="password-strength w-1/4 bg-gray-200 rounded-full" id="strength-2"></div>
+                                        <div class="password-strength w-1/4 bg-gray-200 rounded-full" id="strength-3"></div>
+                                        <div class="password-strength w-1/4 bg-gray-200 rounded-full" id="strength-4"></div>
+                                    </div>
+                                    <p class="text-xs text-gray-500" id="password-feedback">Password strength indicator</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                                <input type="password" id="confirm-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                <p class="text-xs text-red-500 mt-1 hidden" id="password-match-error">Passwords do not match</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Actions -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="settings" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Account Actions
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center">
+                                <i data-lucide="download" class="w-4 h-4 mr-2"></i>
+                                Export My Data
+                            </button>
+                            <button class="px-4 py-2 text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-colors flex items-center justify-center">
+                                <i data-lucide="trash-2" class="w-4 h-4 mr-2"></i>
+                                Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" id="close-profile-modal">
+                    Cancel
+                </button>
+                <button class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors flex items-center" id="save-profile">
+                    <i data-lucide="save" class="w-4 h-4 mr-2"></i>
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i data-lucide="settings" class="w-6 h-6 mr-2 text-primary-600"></i>
+                    Application Settings
+                </h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-6">
+                    <!-- Notification Settings -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="bell" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Notifications
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-900">Study Reminders</p>
+                                    <p class="text-sm text-gray-500">Get reminders for your study sessions</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="study-reminders" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-900">Progress Updates</p>
+                                    <p class="text-sm text-gray-500">Weekly progress reports and insights</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="progress-updates" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Study Preferences -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="book-open" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Study Preferences
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Daily Study Goal (hours)</label>
+                                <input type="range" id="study-goal" min="1" max="8" value="2" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                    <span>1h</span>
+                                    <span id="study-goal-value">2h</span>
+                                    <span>8h</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Preferred Study Time</label>
+                                <select id="study-time" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                    <option value="morning">Morning (6AM - 12PM)</option>
+                                    <option value="afternoon">Afternoon (12PM - 6PM)</option>
+                                    <option value="evening">Evening (6PM - 12AM)</option>
+                                    <option value="night">Night (12AM - 6AM)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="shield" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Privacy & Data
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-900">Data Collection</p>
+                                    <p class="text-sm text-gray-500">Allow anonymous usage data to improve the app</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="data-collection" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium text-gray-900">Auto-save Progress</p>
+                                    <p class="text-sm text-gray-500">Automatically save your study progress</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="auto-save" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" id="close-settings-modal">
+                    Cancel
+                </button>
+                <button class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors flex items-center" id="save-settings">
+                    <i data-lucide="save" class="w-4 h-4 mr-2"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help & Support Modal -->
+    <div id="help-support-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i data-lucide="help-circle" class="w-6 h-6 mr-2 text-primary-600"></i>
+                    Help & Support Center
+                </h3>
+            </div>
+            <div class="p-6">
+                <!-- Interactive Guide Section -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <i data-lucide="compass" class="w-5 h-5 mr-2 text-primary-600"></i>
+                        Interactive Learning Guide
+                    </h4>
+                    <div class="bg-gradient-to-r from-primary-50 to-accent-50 p-6 rounded-lg mb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h5 class="font-semibold text-gray-900">Get Started with EdTech-AI</h5>
+                            <span class="bg-primary-100 text-primary-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Step-by-Step</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="step-indicator completed">1</div>
+                            <div class="h-1 bg-primary-200 flex-1 mx-2"></div>
+                            <div class="step-indicator active">2</div>
+                            <div class="h-1 bg-gray-200 flex-1 mx-2"></div>
+                            <div class="step-indicator inactive">3</div>
+                            <div class="h-1 bg-gray-200 flex-1 mx-2"></div>
+                            <div class="step-indicator inactive">4</div>
+                        </div>
+                        <div class="slide-in">
+                            <h6 class="font-medium text-gray-900 mb-2">Step 2: Create Your First Study Roadmap</h6>
+                            <p class="text-gray-600 mb-4">Roadmaps help you organize your learning journey with structured timelines and goals.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div class="text-center p-4 bg-white rounded-lg border border-gray-200">
+                                    <i data-lucide="target" class="w-8 h-8 text-primary-600 mx-auto mb-2"></i>
+                                    <p class="text-sm font-medium text-gray-900">Set Goals</p>
+                                    <p class="text-xs text-gray-500">Define what you want to achieve</p>
+                                </div>
+                                <div class="text-center p-4 bg-white rounded-lg border border-gray-200">
+                                    <i data-lucide="calendar" class="w-8 h-8 text-primary-600 mx-auto mb-2"></i>
+                                    <p class="text-sm font-medium text-gray-900">Plan Timeline</p>
+                                    <p class="text-xs text-gray-500">Break down into weekly milestones</p>
+                                </div>
+                                <div class="text-center p-4 bg-white rounded-lg border border-gray-200">
+                                    <i data-lucide="check-circle" class="w-8 h-8 text-primary-600 mx-auto mb-2"></i>
+                                    <p class="text-sm font-medium text-gray-900">Track Progress</p>
+                                    <p class="text-xs text-gray-500">Monitor your learning journey</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center">
+                                    <i data-lucide="skip-back" class="w-4 h-4 mr-2"></i>
+                                    Previous
+                                </button>
+                                <button class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors flex items-center ml-auto">
+                                    Next Step
+                                    <i data-lucide="skip-forward" class="w-4 h-4 ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Quick Help -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="zap" class="w-5 h-5 mr-2 text-accent-500"></i>
+                            Quick Help
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-primary-300 transition-colors cursor-pointer help-topic" data-topic="flashcards">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-medium text-gray-900">How to create flashcards?</p>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Step-by-step guide to creating effective study flashcards</p>
+                            </div>
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-primary-300 transition-colors cursor-pointer help-topic" data-topic="roadmap">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-medium text-gray-900">How to generate a roadmap?</p>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Create personalized learning paths with AI assistance</p>
+                            </div>
+                            <div class="p-4 border border-gray-200 rounded-lg hover:border-primary-300 transition-colors cursor-pointer help-topic" data-topic="ai-chat">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-medium text-gray-900">Using AI Chat effectively</p>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">Tips for getting the best responses from our AI assistant</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Assistant Help -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="bot" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            AI Assistant Help
+                        </h4>
+                        <div class="bg-primary-50 p-4 rounded-lg mb-4">
+                            <p class="text-sm text-gray-700 mb-3">Our AI assistant can help you with any questions about using the platform.</p>
+                            <button class="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 transition-colors flex items-center justify-center" id="ask-ai-assistant">
+                                <i data-lucide="message-square" class="w-4 h-4 mr-2"></i>
+                                Ask AI Assistant
+                            </button>
+                        </div>
+                        
+                        <!-- Contact Support -->
+                        <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                            <i data-lucide="mail" class="w-5 h-5 mr-2 text-primary-600"></i>
+                            Contact Support
+                        </h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <select id="support-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                    <option value="technical">Technical Issue</option>
+                                    <option value="feature">Feature Request</option>
+                                    <option value="billing">Billing Question</option>
+                                    <option value="general">General Inquiry</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                                <textarea id="support-message" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Describe your issue or question..."></textarea>
+                            </div>
+                            <button class="w-full bg-primary-600 text-white py-2 px-4 rounded-lg hover:bg-primary-700 transition-colors flex items-center justify-center" id="send-support-message">
+                                <i data-lucide="send" class="w-4 h-4 mr-2"></i>
+                                Send Message to Support
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Section -->
+                <div class="mt-8">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <i data-lucide="file-text" class="w-5 h-5 mr-2 text-primary-600"></i>
+                        Frequently Asked Questions
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="border border-gray-200 rounded-lg">
+                            <button class="w-full p-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors faq-question">
+                                <span class="font-medium text-gray-900">How do I reset my progress?</span>
+                                <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 transition-transform"></i>
+                            </button>
+                            <div class="p-4 border-t border-gray-200 hidden faq-answer">
+                                <p class="text-gray-600">You can reset your progress from the individual section menus (Roadmaps, Flashcards, etc.) or contact support for bulk resets.</p>
+                                <button class="mt-2 text-primary-600 hover:text-primary-700 text-sm flex items-center">
+                                    <i data-lucide="play" class="w-4 h-4 mr-1"></i>
+                                    Watch tutorial video
+                                </button>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg">
+                            <button class="w-full p-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors faq-question">
+                                <span class="font-medium text-gray-900">Is my data secure?</span>
+                                <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 transition-transform"></i>
+                            </button>
+                            <div class="p-4 border-t border-gray-200 hidden faq-answer">
+                                <p class="text-gray-600">Yes, we use industry-standard encryption and follow best practices for data security. Your personal information and study data are protected.</p>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg">
+                            <button class="w-full p-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors faq-question">
+                                <span class="font-medium text-gray-900">Can I export my data?</span>
+                                <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400 transition-transform"></i>
+                            </button>
+                            <div class="p-4 border-t border-gray-200 hidden faq-answer">
+                                <p class="text-gray-600">Currently, we're working on export features. For now, contact support for data export requests.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-200">
+                <button class="w-full px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" id="close-help-modal">
+                    Close Help Center
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script>
+        lucide.createIcons();
+        
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const toggleButton = document.getElementById('sidebar-toggle');
+        toggleButton.addEventListener('click', () => {
+            sidebar.classList.toggle('sidebar-hidden');
+            if (!sidebar.classList.contains('sidebar-hidden')) {
+                const backdrop = document.createElement('div');
+                backdrop.id = 'sidebar-backdrop';
+                backdrop.className = 'fixed inset-0 bg-black/40 z-20 md:hidden';
+                document.body.appendChild(backdrop);
+                backdrop.addEventListener('click', () => {
+                    sidebar.classList.add('sidebar-hidden');
+                    backdrop.remove();
+                });
+            } else {
+                const backdrop = document.getElementById('sidebar-backdrop');
+                if (backdrop) backdrop.remove();
+            }
+        });
+
+        // Profile dropdown functionality
+        const profileButton = document.getElementById('profile-menu-button');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        
+        profileButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!profileButton.contains(e.target) && !profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+            
+            // Close all other dropdowns
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                if (!menu.contains(e.target) && !menu.previousElementSibling.contains(e.target)) {
+                    menu.classList.remove('show');
+                }
+            });
+        });
+
+        // Modal functionality
+        const profileModal = document.getElementById('profile-modal');
+        const settingsModal = document.getElementById('settings-modal');
+        const helpSupportModal = document.getElementById('help-support-modal');
+
+        // Open modals from dropdown
+        document.getElementById('my-profile-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            profileModal.classList.remove('hidden');
+            profileDropdown.classList.remove('show');
+        });
+
+        document.getElementById('settings-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            settingsModal.classList.remove('hidden');
+            profileDropdown.classList.remove('show');
+        });
+
+        document.getElementById('help-support-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            helpSupportModal.classList.remove('hidden');
+            profileDropdown.classList.remove('show');
+        });
+
+        // Close modals
+        document.getElementById('close-profile-modal').addEventListener('click', () => {
+            profileModal.classList.add('hidden');
+        });
+
+        document.getElementById('close-settings-modal').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+        });
+
+        document.getElementById('close-help-modal').addEventListener('click', () => {
+            helpSupportModal.classList.add('hidden');
+        });
+
+        // Close modals when clicking outside
+        [profileModal, settingsModal, helpSupportModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Password strength indicator
+        const newPasswordInput = document.getElementById('new-password');
+        const confirmPasswordInput = document.getElementById('confirm-password');
+        const passwordMatchError = document.getElementById('password-match-error');
+        const strengthBars = [
+            document.getElementById('strength-1'),
+            document.getElementById('strength-2'),
+            document.getElementById('strength-3'),
+            document.getElementById('strength-4')
+        ];
+        const passwordFeedback = document.getElementById('password-feedback');
+
+        newPasswordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            // Length check
+            if (password.length >= 8) strength++;
+            
+            // Contains lowercase
+            if (/[a-z]/.test(password)) strength++;
+            
+            // Contains uppercase
+            if (/[A-Z]/.test(password)) strength++;
+            
+            // Contains numbers and special characters
+            if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) strength++;
+            
+            // Update strength bars
+            strengthBars.forEach((bar, index) => {
+                if (index < strength) {
+                    if (strength === 1) bar.style.backgroundColor = '#ef4444'; // Red
+                    else if (strength === 2) bar.style.backgroundColor = '#f59e0b'; // Amber
+                    else if (strength === 3) bar.style.backgroundColor = '#eab308'; // Yellow
+                    else if (strength === 4) bar.style.backgroundColor = '#10b981'; // Green
+                } else {
+                    bar.style.backgroundColor = '#e5e7eb'; // Gray
+                }
+            });
+            
+            // Update feedback text
+            if (password.length === 0) {
+                passwordFeedback.textContent = 'Password strength indicator';
+                passwordFeedback.className = 'text-xs text-gray-500';
+            } else if (strength === 1) {
+                passwordFeedback.textContent = 'Very weak - Add more characters and variety';
+                passwordFeedback.className = 'text-xs text-red-500';
+            } else if (strength === 2) {
+                passwordFeedback.textContent = 'Weak - Try adding uppercase letters';
+                passwordFeedback.className = 'text-xs text-amber-500';
+            } else if (strength === 3) {
+                passwordFeedback.textContent = 'Good - Add numbers or special characters';
+                passwordFeedback.className = 'text-xs text-yellow-500';
+            } else if (strength === 4) {
+                passwordFeedback.textContent = 'Strong password!';
+                passwordFeedback.className = 'text-xs text-green-500';
+            }
+            
+            // Check password match
+            checkPasswordMatch();
+        });
+
+        confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+
+        function checkPasswordMatch() {
+            const password = newPasswordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (confirmPassword.length > 0 && password !== confirmPassword) {
+                passwordMatchError.classList.remove('hidden');
+            } else {
+                passwordMatchError.classList.add('hidden');
+            }
+        }
+
+        // Settings functionality
+        const studyGoal = document.getElementById('study-goal');
+        const studyGoalValue = document.getElementById('study-goal-value');
+        
+        studyGoal.addEventListener('input', () => {
+            studyGoalValue.textContent = `${studyGoal.value}h`;
+        });
+
+        // Save profile
+        document.getElementById('save-profile').addEventListener('click', () => {
+            const displayName = document.getElementById('display-name').value;
+            const learningPreference = document.getElementById('learning-preference').value;
+            const difficultyLevel = document.getElementById('difficulty-level').value;
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            // Validate password change if attempting to change
+            if (newPassword && (!currentPassword || newPassword !== confirmPassword)) {
+                if (!currentPassword) {
+                    showNotification('Please enter your current password to change it', 'error');
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    showNotification('New passwords do not match', 'error');
+                    return;
+                }
+            }
+            
+            // Update name in header if changed
+            if (displayName && displayName !== document.getElementById('current-name').textContent) {
+                document.getElementById('current-name').textContent = displayName;
+            }
+            
+            // Show success message
+            showNotification('Profile updated successfully!', 'success');
+            profileModal.classList.add('hidden');
+            
+            // Clear password fields
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+        });
+
+        // Save settings
+        document.getElementById('save-settings').addEventListener('click', () => {
+            // Get all settings values
+            const studyReminders = document.getElementById('study-reminders').checked;
+            const progressUpdates = document.getElementById('progress-updates').checked;
+            const studyGoal = document.getElementById('study-goal').value;
+            const studyTime = document.getElementById('study-time').value;
+            const dataCollection = document.getElementById('data-collection').checked;
+            const autoSave = document.getElementById('auto-save').checked;
+            
+            // Show success message
+            showNotification('Settings saved successfully!', 'success');
+            settingsModal.classList.add('hidden');
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('i');
+                
+                // Toggle answer visibility
+                answer.classList.toggle('hidden');
+                
+                // Rotate icon
+                icon.style.transform = answer.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+            });
+        });
+
+        // Help topic click handlers
+        document.querySelectorAll('.help-topic').forEach(topic => {
+            topic.addEventListener('click', () => {
+                const topicName = topic.getAttribute('data-topic');
+                let message = '';
+                
+                switch(topicName) {
+                    case 'flashcards':
+                        message = "Can you guide me through creating flashcards step by step?";
+                        break;
+                    case 'roadmap':
+                        message = "How do I create an effective learning roadmap?";
+                        break;
+                    case 'ai-chat':
+                        message = "What are the best practices for using the AI chat assistant?";
+                        break;
+                }
+                
+                // Redirect to AI Chat with pre-filled message
+                window.location.href = "{{ url_for('AI_Chat') }}?message=" + encodeURIComponent(message);
+            });
+        });
+
+        // Ask AI Assistant button
+        document.getElementById('ask-ai-assistant').addEventListener('click', () => {
+            window.location.href = "{{ url_for('AI_Chat') }}";
+        });
+
+        // Support form submission
+        document.getElementById('send-support-message').addEventListener('click', () => {
+            const subject = document.getElementById('support-subject').value;
+            const message = document.getElementById('support-message').value;
+            
+            if (!message.trim()) {
+                showNotification('Please enter a message', 'error');
+                return;
+            }
+            
+            // Simulate sending message
+            showNotification('Support message sent! We\'ll get back to you within 24 hours.', 'success');
+            document.getElementById('support-message').value = '';
+        });
+
+        // Notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 fade-in`;
+            notification.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            lucide.createIcons();
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Dropdown menu functionality for all sections
+        function setupDropdownMenu(buttonId, dropdownId) {
+            const button = document.getElementById(buttonId);
+            const dropdown = document.getElementById(dropdownId);
+            
+            if (button && dropdown) {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropdown.classList.toggle('show');
+                });
+            }
+        }
+
+        // Initialize dropdown menus
+        setupDropdownMenu('roadmaps-menu-button', 'roadmaps-dropdown');
+        setupDropdownMenu('chat-menu-button', 'chat-dropdown');
+
+        // Dashboard data loading
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+        });
+
+        // Enhanced dashboard data loading with improved flashcard handling
+        async function loadDashboardData() {
+            try {
+                console.log('Loading dashboard data...');
+                
+                // Load roadmap history
+                try {
+                    const roadmapResponse = await fetch('/get_roadmap_history');
+                    if (roadmapResponse.ok) {
+                        const roadmapData = await roadmapResponse.json();
+                        console.log('Roadmap data:', roadmapData);
+                        updateRoadmapStats(roadmapData.roadmaps || []);
+                        displayRecentRoadmaps(roadmapData.roadmaps || []);
+                    } else {
+                        console.error('Roadmap history fetch failed:', roadmapResponse.status);
+                    }
+                } catch (roadmapError) {
+                    console.error('Error loading roadmaps:', roadmapError);
+                }
+
+                // Load chat history
+                try {
+                    const chatResponse = await fetch('/get_history');
+                    if (chatResponse.ok) {
+                        const chatData = await chatResponse.json();
+                        displayRecentChats(chatData.groups || {});
+                    }
+                } catch (chatError) {
+                    console.error('Error loading chat history:', chatError);
+                }
+
+                // Update overall progress
+                updateOverallProgress();
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        // Update roadmap statistics
+        function updateRoadmapStats(roadmaps) {
+            const roadmapsCount = roadmaps.length;
+            document.getElementById('roadmaps-count').textContent = roadmapsCount;
+            
+            // Calculate total study sessions from roadmaps
+            let totalSessions = 0;
+            roadmaps.forEach(roadmap => {
+                if (roadmap.progress && Array.isArray(roadmap.progress)) {
+                    totalSessions += roadmap.progress.length;
+                }
+                // Also count from study_sessions field if available
+                if (roadmap.study_sessions) {
+                    totalSessions += parseInt(roadmap.study_sessions) || 0;
+                }
+            });
+            
+            document.getElementById('study-sessions').textContent = totalSessions;
+        }
+
+        // Update overall progress
+        function updateOverallProgress() {
+            const roadmapsCount = parseInt(document.getElementById('roadmaps-count').textContent) || 0;
+            const studySessions = parseInt(document.getElementById('study-sessions').textContent) || 0;
+            
+            let progress = 0;
+            if (roadmapsCount > 0) progress += 50;
+            if (studySessions > 5) progress += 30;
+            if (roadmapsCount > 2) progress += 20;
+            
+            progress = Math.min(progress, 100);
+            
+            document.getElementById('overall-progress').textContent = `${progress}%`;
+            
+            // Update progress ring
+            const circle = document.querySelector('.progress-ring-circle');
+            if (circle) {
+                const radius = circle.r.baseVal.value;
+                const circumference = radius * 2 * Math.PI;
+                const offset = circumference - (progress / 100) * circumference;
+                
+                circle.style.strokeDasharray = `${circumference} ${circumference}`;
+                circle.style.strokeDashoffset = offset;
+            }
+        }
+
+        // Display recent roadmaps with individual delete buttons
+        function displayRecentRoadmaps(roadmaps) {
+            const container = document.getElementById('recent-roadmaps');
+            
+            if (!roadmaps || roadmaps.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i data-lucide="map" class="w-12 h-12 mx-auto mb-4 text-gray-300"></i>
+                        <p class="mb-4">No roadmaps created yet</p>
+                        <a href="{{ url_for('roadmap_page') }}" class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium">
+                            Create your first roadmap
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </a>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            // Sort by most recent
+            const sortedRoadmaps = roadmaps
+                .sort((a, b) => new Date(b.updated_at || b.created_at) - new Date(a.updated_at || a.created_at))
+                .slice(0, 3);
+            
+            container.innerHTML = sortedRoadmaps.map(roadmap => {
+                const progressPercentage = roadmap.progress_percentage || 
+                                         (roadmap.progress && Array.isArray(roadmap.progress) ? 
+                                          (roadmap.progress.length / roadmap.weeks * 100) : 0);
+                
+                return `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-gray-900 truncate">${roadmap.title || 'Untitled Roadmap'}</h4>
+                        <div class="flex items-center mt-1 text-sm text-gray-500">
+                            <span>${roadmap.subject || 'General'}</span>
+                            <span class="mx-2">•</span>
+                            <span>${roadmap.weeks || 0} weeks</span>
+                        </div>
+                        <div class="mt-2 flex items-center">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary-600 h-2 rounded-full" style="width: ${progressPercentage}%"></div>
+                            </div>
+                            <span class="ml-2 text-xs text-gray-500">${Math.round(progressPercentage)}%</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <a href="/roadmap_page?load=${roadmap.id}" class="p-2 text-gray-400 hover:text-primary-600 transition-colors">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button class="p-2 text-gray-400 hover:text-red-600 transition-colors delete-roadmap" data-roadmap-id="${roadmap.id}" data-roadmap-title="${roadmap.title || 'Untitled Roadmap'}">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `}).join('');
+            
+            lucide.createIcons();
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-roadmap').forEach(button => {
+                button.addEventListener('click', function() {
+                    const roadmapId = this.getAttribute('data-roadmap-id');
+                    const roadmapTitle = this.getAttribute('data-roadmap-title');
+                    deleteRoadmap(roadmapId, roadmapTitle);
+                });
+            });
+        }
+
+        // Display recent AI chats
+        function displayRecentChats(chatGroups) {
+            const container = document.getElementById('recent-chats');
+            
+            // Flatten all chat sessions from all groups
+            let allChats = [];
+            Object.values(chatGroups).forEach(group => {
+                if (Array.isArray(group)) {
+                    allChats = allChats.concat(group);
+                }
+            });
+            
+            if (allChats.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i data-lucide="message-square" class="w-12 h-12 mx-auto mb-4 text-gray-300"></i>
+                        <p class="mb-4">No conversations yet</p>
+                        <a href="{{ url_for('AI_Chat') }}" class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium">
+                            Start your first conversation
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </a>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            // Sort by most recent and take top 4
+            const sortedChats = allChats
+                .sort((a, b) => new Date(b.last_updated || b.created_at) - new Date(a.last_updated || a.created_at))
+                .slice(0, 4);
+            
+            container.innerHTML = sortedChats.map(chat => `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-medium text-gray-900 truncate">${chat.title || 'Untitled Chat'}</h4>
+                            ${chat.pinned ? '<i data-lucide="pin" class="w-4 h-4 text-primary-500 ml-2"></i>' : ''}
+                        </div>
+                        <div class="flex items-center mt-1 text-sm text-gray-500">
+                            <span>${formatDate(chat.last_updated || chat.created_at)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <a href="/AI_Chat?session=${chat.id}" class="p-2 text-gray-400 hover:text-primary-600 transition-colors">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button class="p-2 text-gray-400 hover:text-red-600 transition-colors delete-chat" data-chat-id="${chat.id}">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-chat').forEach(button => {
+                button.addEventListener('click', function() {
+                    const chatId = this.getAttribute('data-chat-id');
+                    deleteChat(chatId);
+                });
+            });
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown date';
+            
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return `${diffDays} days ago`;
+            if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Delete individual roadmap
+        async function deleteRoadmap(roadmapId, roadmapTitle) {
+            if (!confirm(`Are you sure you want to delete "${roadmapTitle}"?`)) return;
+            
+            try {
+                const response = await fetch(`/delete_roadmap/${roadmapId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    // Reload roadmap history
+                    const roadmapResponse = await fetch('/get_roadmap_history');
+                    if (roadmapResponse.ok) {
+                        const roadmapData = await roadmapResponse.json();
+                        updateRoadmapStats(roadmapData.roadmaps || []);
+                        displayRecentRoadmaps(roadmapData.roadmaps || []);
+                        updateOverallProgress();
+                    }
+                } else {
+                    alert('Failed to delete roadmap');
+                }
+            } catch (error) {
+                console.error('Error deleting roadmap:', error);
+                alert('Error deleting roadmap');
+            }
+        }
+
+        // Delete chat function
+        async function deleteChat(chatId) {
+            if (!confirm('Are you sure you want to delete this conversation?')) return;
+            
+            try {
+                const response = await fetch(`/delete_session/${chatId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    // Reload chat history
+                    const chatResponse = await fetch('/get_history');
+                    if (chatResponse.ok) {
+                        const chatData = await chatResponse.json();
+                        displayRecentChats(chatData.groups || {});
+                    }
+                } else {
+                    alert('Failed to delete conversation');
+                }
+            } catch (error) {
+                console.error('Error deleting chat:', error);
+                alert('Error deleting conversation');
+            }
+        }
+
+        // Clear all chats function
+        document.getElementById('clear-all-chats')?.addEventListener('click', async function() {
+            if (!confirm('Are you sure you want to delete all your conversations? This action cannot be undone.')) return;
+            
+            try {
+                // Get all chat sessions first
+                const response = await fetch('/get_history');
+                if (response.ok) {
+                    const chatData = await response.json();
+                    const allChats = Object.values(chatData.groups || {}).flat();
+                    
+                    // Delete each chat session
+                    for (const chat of allChats) {
+                        await fetch(`/delete_session/${chat.id}`, { method: 'DELETE' });
+                    }
+                    
+                    // Reload the chat display
+                    displayRecentChats({});
+                }
+            } catch (error) {
+                console.error('Error clearing all chats:', error);
+                alert('Error clearing all conversations');
+            }
+        });
+
+        // Clear all roadmaps function
+        document.getElementById('clear-all-roadmaps')?.addEventListener('click', async function() {
+            if (!confirm('Are you sure you want to delete all your roadmaps? This action cannot be undone.')) return;
+            
+            try {
+                const response = await fetch('/get_roadmap_history');
+                if (response.ok) {
+                    const roadmapData = await response.json();
+                    const roadmaps = roadmapData.roadmaps || [];
+                    
+                    // Delete each roadmap
+                    for (const roadmap of roadmaps) {
+                        await fetch(`/delete_roadmap/${roadmap.id}`, { method: 'DELETE' });
+                    }
+                    
+                    // Reload the roadmap display
+                    displayRecentRoadmaps([]);
+                    updateRoadmapStats([]);
+                    updateOverallProgress();
+                }
+            } catch (error) {
+                console.error('Error clearing all roadmaps:', error);
+                alert('Error clearing all roadmaps');
+            }
+        });
+    </script>
+</body>
+</html>

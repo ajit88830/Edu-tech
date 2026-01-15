@@ -1,0 +1,87 @@
+{
+    "website_name": "EdTech-AI",
+    "description": "EdTech-AI is an AI-powered educational platform that uses Retrieval-Augmented Generation (RAG) to assist students with research, study automation, and personalized learning.",
+    "sections": [
+        {
+            "id": "home",
+            "title": "Home",
+            "description": "The landing page introduces EdTech-AI as an AI research assistant for students, highlighting its RAG technology and offering options to sign up or explore features. It includes a call-to-action to start learning for free."
+        },
+        {
+            "id": "how-it-works",
+            "title": "How It Works",
+            "description": "Explains the three-layer RAG pipeline: Data Ingestion (indexing PDFs), Context Retrieval (vector search with FAISS/Pinecone), and Enhanced Generation (LLM-based responses). It showcases how queries are processed."
+        },
+        {
+            "id": "features",
+            "title": "Features",
+            "description": "Showcases AI-powered tools including Contextual Research, Instant Summaries, Time-Saving Workflows (e.g., flashcard and quiz generation), and Personalized Learning."
+        },
+        {
+            "id": "cta",
+            "title": "Pricing",
+            "description": "Encourages users to join thousands of students using EdTech-AI to improve grades with a call-to-action to sign up."
+        },
+        {
+            "id": "about",
+            "title": "About",
+            "description": "Details EdTech-AI’s mission to revolutionize education through AI, making learning accessible, efficient, and engaging for all students."
+        }
+    ],
+    "navigation": {
+        "links": [
+            {"name": "Home", "url": "/", "description": "Go to the main landing page."},
+            {"name": "How it Works", "url": "#how-it-works", "description": "Learn about the RAG pipeline."},
+            {"name": "Features", "url": "#features", "description": "Explore AI-powered tools."},
+            {"name": "Pricing", "url": "#cta", "description": "View pricing and sign-up options."},
+            {"name": "About", "url": "#about", "description": "Understand EdTech-AI’s mission."},
+            {"name": "Sign In", "url": "/login", "description": "Log in to access the dashboard."},
+            {"name": "Sign Up", "url": "/signup", "description": "Create a new account."},
+            {"name": "Dashboard", "url": "/dashboard", "description": "Access study tools after login."},
+            {"name": "Logout", "url": "/logout", "description": "Log out of the account."}
+        ]
+    },
+    "features": [
+        {
+            "name": "Contextual Research",
+            "description": "Uses RAG to provide accurate, referenced answers from educational datasets."
+        },
+        {
+            "name": "Instant Summaries",
+            "description": "Summarizes complex articles, papers, and lecture notes quickly."
+        },
+        {
+            "name": "Time-Saving Workflows",
+            "description": "Automates tasks like flashcard creation and quiz generation."
+        },
+        {
+            "name": "Personalized Learning",
+            "description": "Adapts explanations to the user’s learning style and knowledge level."
+        }
+    ],
+    "dashboard_features": [
+        {
+            "name": "AI Chat",
+            "url": "/AI_Chat",
+            "description": "Interact with an AI to get answers based on uploaded documents."
+        },
+        {
+            "name": "Roadmap",
+            "url": "/roadmap_page",
+            "description": "View or generate study roadmaps for specific subjects."
+        },
+        {
+            "name": "Flashcards",
+            "url": "/flashcards_AI",
+            "description": "Generate flashcards from documents or text for study."
+        },
+        {
+            "name": "Upload",
+            "description": "Upload PDFs to enable RAG-based queries."
+        }
+    ],
+    "additional_info": {
+        "contact": "For support, contact us via the dashboard or check the footer for privacy policy and terms of service links.",
+        "availability": "The website is accessible to all users, but dashboard features like AI Chat, Roadmap, and Flashcards require login."
+    }
+}

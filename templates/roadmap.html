@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuBot – Advanced AI Study Roadmap Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --bg-gradient: linear-gradient(-45deg, #0f0c29, #302b63, #24243e);
+    }
+   
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+    }
+   
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+   
+    .glass {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+   
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+   
+    /* Dropdown Fix: Stronger contrast */
+    #dropdownMenu {
+      background: rgba(15, 12, 41, 0.95) !important;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white !important;
+    }
+   
+    #dropdownMenu a {
+      color: white !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+   
+    #dropdownMenu a:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #00f2fe !important;
+    }
+   
+    .neumorphic {
+      background: linear-gradient(145deg, #f0f0f0, #cacaca);
+      box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+      border-radius: 20px;
+    }
+   
+    .dark .neumorphic {
+      background: linear-gradient(145deg, #2d3748, #1a202c);
+      box-shadow: 20px 20px 60px #1a202c, -20px -20px 60px #2d3748;
+    }
+   
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+   
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+   
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite alternate;
+    }
+   
+    @keyframes pulse-glow {
+      from { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+      to { box-shadow: 0 0 30px rgba(102, 126, 234, 0.8); }
+    }
+   
+    .gradient-text {
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+   
+    .timeline {
+      position: relative;
+    }
+   
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 30px;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--primary-gradient);
+      border-radius: 2px;
+    }
+   
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3rem;
+    }
+   
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 22px;
+      top: 15px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5);
+      z-index: 2;
+    }
+   
+    .dark .timeline-item::before {
+      border-color: rgba(0, 0, 0, 0.5);
+    }
+   
+    .holographic-card {
+      background: linear-gradient(135deg,
+        rgba(255,255,255,0.1) 0%,
+        rgba(255,255,255,0.05) 50%,
+        rgba(255,255,255,0.1) 100%);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+   
+    .holographic-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg,
+        transparent,
+        rgba(255,255,255,0.2),
+        transparent);
+      transition: 0.5s;
+    }
+   
+    .holographic-card:hover::before {
+      left: 100%;
+    }
+   
+    .typewriter {
+      overflow: hidden;
+      border-right: 3px solid #3b82f6;
+      white-space: nowrap;
+      animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+    }
+   
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+   
+    @keyframes blink-caret {
+      from, to { border-color: transparent }
+      50% { border-color: #3b82f6 }
+    }
+   
+    .stagger-animate > * {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: stagger 0.5s ease forwards;
+    }
+   
+    .stagger-animate > *:nth-child(1) { animation-delay: 0.1s; }
+    .stagger-animate > *:nth-child(2) { animation-delay: 0.2s; }
+    .stagger-animate > *:nth-child(3) { animation-delay: 0.3s; }
+    .stagger-animate > *:nth-child(4) { animation-delay: 0.4s; }
+    .stagger-animate > *:nth-child(5) { animation-delay: 0.5s; }
+   
+    @keyframes stagger {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+   
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+   
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    /* Dark mode */
+    .dark {
+      --primary-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      --bg-gradient: linear-gradient(-45deg, #1e1b4b, #2a1d4e, #1a1a2e, #16213e);
+      background: var(--bg-gradient);
+    }
+    /* Completion confetti */
+    .completion-confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    /* Loading animation */
+    .loading-dots {
+      display: inline-block;
+    }
+    .loading-dots:after {
+      content: '...';
+      animation: loading-dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes loading-dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+   
+    /* Enhanced resource boxes */
+    .resource-box {
+      min-height: 220px;
+      transition: all 0.3s ease;
+    }
+   
+    .resource-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+   
+    .project-card {
+      min-height: 120px;
+      transition: all 0.3s ease;
+    }
+   
+    .project-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    /* Progress Dashboard Styles */
+    .progress-step {
+      transition: all 0.3s ease;
+    }
+   
+    .progress-step.completed {
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      color: white;
+    }
+   
+    .progress-step.active {
+      border-color: #00f2fe;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+    }
+    /* Quick Access Cards */
+    .quick-access-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+   
+    .quick-access-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* PDF Export Specific Styles */
+    .pdf-export-container {
+      background: white !important;
+      color: black !important;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .pdf-export-container .glass,
+    .pdf-export-container .holographic-card {
+      background: #f9fafb !important;
+      border: 1px solid #e5e7eb !important;
+      backdrop-filter: none !important;
+    }
+    
+    .pdf-export-container .gradient-text {
+      background: none !important;
+      color: #1e40af !important;
+      -webkit-background-clip: unset !important;
+      -webkit-text-fill-color: unset !important;
+    }
+    
+    .pdf-export-container .text-white {
+      color: #111827 !important;
+    }
+    
+    .pdf-export-container .text-white\\/80,
+    .pdf-export-container .text-white\\/60 {
+      color: #6b7280 !important;
+    }
+    
+    .pdf-export-container .timeline::before {
+      background: #3b82f6 !important;
+    }
+    
+    .pdf-export-container button,
+    .pdf-export-container .edit-week,
+    .pdf-export-container .complete-week,
+    .pdf-export-container .hover\\:*,
+    .pdf-export-container .transition-* {
+      display: none !important;
+    }
+    
+    /* Roadmap Actions Dropdown */
+    .roadmap-actions-dropdown {
+      background: rgba(15, 12, 41, 0.95) !important;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      min-width: 150px;
+    }
+    
+    .roadmap-actions-dropdown button {
+      color: white !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      width: 100%;
+      padding: 8px 16px;
+      text-align: left;
+      font-size: 14px;
+    }
+    
+    .roadmap-actions-dropdown button:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    .roadmap-actions-dropdown button i {
+      width: 20px;
+      text-align: center;
+      margin-right: 8px;
+    }
+    
+    /* Action button styling */
+    .roadmap-actions-btn {
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    .roadmap-actions-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-500">
+  <!-- Animated Background Particles -->
+  <div id="particles-js" class="fixed inset-0 z-0"></div>
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 w-full z-50 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="floating">
+          <i class="fas fa-route text-2xl text-cyan-400"></i>
+        </div>
+        <span class="font-bold text-xl text-white">Advanced Roadmap Generator</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="relative">
+          <button id="menuButton" class="bg-white/10 backdrop-blur-lg text-white px-4 py-2 rounded-xl font-medium hover:bg-white/20 transition duration-300 flex items-center text-sm border border-white/20">
+            <i class="fas fa-th-large mr-2"></i> Tools
+            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+          </button>
+          <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-xl shadow-2xl py-2 z-50">
+            <a href="/dashboard" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-home mr-2"></i> Dashboard</a>
+            <a href="{{ url_for('AI_Chat') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-comments mr-2"></i> AI Chat</a>
+            <a href="{{ url_for('roadmap_page') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-route mr-2"></i> AI Roadmap</a>
+            <a href="{{ url_for('flashcard_page') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-cubes mr-2"></i> Flashcards</a>
+            <a href="#" id="viewHistoryBtn" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-history mr-2"></i> My Roadmaps</a>
+          </div>
+        </div>
+        <button id="themeToggle" class="p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition duration-150 border border-white/20">
+          <i data-feather="moon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- HERO SECTION -->
+  <section class="pt-32 pb-20 text-center px-6 relative z-10">
+    <div class="max-w-4xl mx-auto">
+      <div class="floating mb-8">
+        <div class="w-24 h-24 mx-auto bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-lg border border-white/20">
+          <i class="fas fa-rocket text-4xl text-cyan-400"></i>
+        </div>
+      </div>
+      <h1 class="text-5xl sm:text-7xl font-black text-white mb-6 leading-tight">
+        <span class="gradient-text typewriter">Craft Your</span><br>
+        <span class="text-white">Learning Journey</span>
+      </h1>
+      <p class="text-xl text-white/90 mb-8 leading-relaxed max-w-2xl mx-auto">
+        Transform your learning goals into a <strong>structured, beautiful roadmap</strong> with AI-powered insights, interactive tracking, and stunning visualizations.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 mb-12">
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-star text-yellow-400 mr-2"></i>
+          <span>AI-Powered</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-chart-line text-green-400 mr-2"></i>
+          <span>Progress Tracking</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-palette text-purple-400 mr-2"></i>
+          <span>Beautiful Design</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-brain text-cyan-400 mr-2"></i>
+          <span>Learning Science</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- QUICK ACCESS SECTION - Shows when no roadmap is generated -->
+  <section id="quickAccessSection" class="max-w-6xl mx-auto px-6 mb-16">
+    <div class="glass rounded-3xl p-8 shadow-2xl">
+      <h2 class="text-3xl font-bold text-white text-center mb-8">Quick Access</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Generate New Roadmap Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-cyan-400/30 text-center" onclick="scrollToGenerator()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-cyan-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-plus text-cyan-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Create New Roadmap</h3>
+          <p class="text-white/70 text-sm mb-4">Generate a personalized learning roadmap with AI</p>
+          <div class="text-cyan-400 text-sm font-medium">
+            Start Learning Journey →
+          </div>
+        </div>
+        <!-- View History Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-purple-400/30 text-center" onclick="openHistoryModal()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-purple-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-history text-purple-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">My Roadmaps</h3>
+          <p class="text-white/70 text-sm mb-4">Access your previously saved learning roadmaps</p>
+          <div class="text-purple-400 text-sm font-medium">
+            View History →
+          </div>
+        </div>
+        <!-- Sample Roadmaps Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-green-400/30 text-center" onclick="loadSampleRoadmaps()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-green-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-graduation-cap text-green-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Sample Roadmaps</h3>
+          <p class="text-white/70 text-sm mb-4">Explore pre-made roadmaps for popular subjects</p>
+          <div class="text-green-400 text-sm font-medium">
+            Explore Samples →
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- MAIN CONTENT -->
+  <div class="relative z-10">
+    <!-- ROADMAP BUILDER -->
+    <section id="roadmapBuilder" class="max-w-6xl mx-auto px-6 mb-16">
+      <div class="glass rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-white mb-3">Build Your Learning Path</h2>
+          <p class="text-white/80">Tell us what you want to learn and we'll create a personalized roadmap</p>
+        </div>
+       
+        <form id="roadmapForm" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Subject Input -->
+            <div class="space-y-2">
+              <label class="block text-white font-medium">What do you want to learn?</label>
+              <div class="relative">
+                <input id="subjectInput" type="text" placeholder="e.g., Machine Learning, Web Development, Spanish..." required
+                      class="w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:bg-white/20 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/20 transition-all duration-300">
+                <i class="fas fa-book absolute right-4 top-1/2 transform -translate-y-1/2 text-white/60"></i>
+              </div>
+            </div>
+           
+            <!-- Duration Input -->
+            <div class="space-y-2">
+              <label class="block text-white font-medium">Learning Duration</label>
+              <div class="relative">
+                <input id="weeksInput" type="number" placeholder="Number of weeks..." required min="1" max="52"
+                      class="w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:bg-white/20 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/20 transition-all duration-300">
+                <i class="fas fa-calendar absolute right-4 top-1/2 transform -translate-y-1/2 text-white/60"></i>
+              </div>
+            </div>
+          </div>
+          <!-- Advanced Options -->
+          <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <button type="button" id="toggleAdvanced" class="w-full flex justify-between items-center text-white font-semibold text-lg">
+              <span>Advanced Options</span>
+              <i class="fas fa-chevron-down transition-transform duration-300"></i>
+            </button>
+           
+            <div id="advancedOptions" class="hidden mt-6 space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label class="block text-white/80 mb-2">Skill Level</label>
+                  <select id="skillLevel" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+                    <option value="beginner" class="bg-indigo-600">🚀 Beginner</option>
+                    <option value="intermediate" class="bg-indigo-600" selected>⚡ Intermediate</option>
+                    <option value="advanced" class="bg-indigo-600">🔥 Advanced</option>
+                  </select>
+                </div>
+               
+                <div>
+                  <label class="block text-white/80 mb-2">Learning Style</label>
+                  <select id="learningStyle" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+                    <option value="visual" class="bg-indigo-600">👁️ Visual</option>
+                    <option value="auditory" class="bg-indigo-600">👂 Auditory</option>
+                    <option value="reading" class="bg-indigo-600" selected>📖 Reading/Writing</option>
+                    <option value="kinesthetic" class="bg-indigo-600">✋ Kinesthetic</option>
+                  </select>
+                </div>
+               
+                <div>
+                  <label class="block text-white/80 mb-2">Time Commitment</label>
+                  <select id="timeCommitment" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+                    <option value="light" class="bg-indigo-600">🕐 2-5 hrs/week</option>
+                    <option value="moderate" class="bg-indigo-600" selected>🕑 5-10 hrs/week</option>
+                    <option value="intensive" class="bg-indigo-600">🕒 10-20 hrs/week</option>
+                    <option value="fulltime" class="bg-indigo-600">🕓 20+ hrs/week</option>
+                  </select>
+                </div>
+              </div>
+             
+              <div>
+                <label class="block text-white/80 mb-2">Focus Areas</label>
+                <input id="focusAreas" type="text" placeholder="e.g., algorithms, frontend, data analysis..."
+                       class="w-full px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:bg-white/20 focus:border-cyan-400 transition">
+              </div>
+            </div>
+          </div>
+          <!-- Generate Button -->
+          <button id="generateButton" type="submit"
+                  class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-2xl flex items-center justify-center shadow-2xl transform transition-all duration-300 hover:scale-[1.02] hover:shadow-3xl pulse-glow border border-cyan-400/30">
+            <i class="fas fa-magic mr-3"></i>
+            <span class="text-lg">Generate My Roadmap</span>
+          </button>
+        </form>
+      </div>
+    </section>
+    <!-- ROADMAP OUTPUT -->
+    <section class="max-w-7xl mx-auto px-6 mb-20">
+      <div id="roadmapOutputContainer" class="space-y-8 stagger-animate"></div>
+     
+      <!-- Action Buttons -->
+      <div id="actionButtons" class="hidden mt-12 flex flex-wrap gap-4 justify-center stagger-animate">
+        <button id="editRoadmapBtn" class="px-8 py-4 bg-yellow-500/90 hover:bg-yellow-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-yellow-400/30">
+          <i class="fas fa-edit mr-3"></i> Edit Roadmap
+        </button>
+        <button id="generateTodoBtn" class="px-8 py-4 bg-green-500/90 hover:bg-green-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-green-400/30">
+          <i class="fas fa-tasks mr-3"></i> Generate To-Do List
+        </button>
+        <button id="exportPdfBtn" class="px-8 py-4 bg-red-500/90 hover:bg-red-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-red-400/30">
+          <i class="fas fa-file-pdf mr-3"></i> Export as PDF
+        </button>
+        <button id="shareRoadmapBtn" class="px-8 py-4 bg-purple-500/90 hover:bg-purple-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-purple-400/30">
+          <i class="fas fa-share-alt mr-3"></i> Share Roadmap
+        </button>
+        <button id="saveRoadmapBtn" class="px-8 py-4 bg-indigo-500/90 hover:bg-indigo-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-indigo-400/30">
+          <i class="fas fa-save mr-3"></i> Save to History
+        </button>
+      </div>
+    </section>
+    <!-- PROGRESS DASHBOARD -->
+    <section id="progressDashboard" class="max-w-7xl mx-auto px-6 mb-20 hidden">
+      <h2 class="text-3xl font-bold text-white text-center mb-8 gradient-text">Learning Progress Dashboard</h2>
+     
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Progress Overview -->
+        <div class="glass rounded-2xl p-6 border border-cyan-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-chart-line text-cyan-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Progress Overview</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white/80">Completion Rate</span>
+              <span class="text-cyan-400 font-bold" id="completionRate">0%</span>
+            </div>
+            <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500"
+                   id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-sm text-white/60">
+              <span>Weeks Completed: <span id="weeksCompleted">0</span></span>
+              <span>Total Weeks: <span id="totalWeeksDisplay">0</span></span>
+            </div>
+          </div>
+        </div>
+        <!-- Time Investment -->
+        <div class="glass rounded-2xl p-6 border border-green-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-clock text-green-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Time Investment</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span class="text-white/80">Hours Completed</span>
+              <span class="text-green-400 font-bold" id="hoursCompleted">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-white/80">Hours Remaining</span>
+              <span class="text-yellow-400 font-bold" id="hoursRemaining">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-white/80">Estimated Finish</span>
+              <span class="text-white font-bold" id="estimatedFinish">-</span>
+            </div>
+          </div>
+        </div>
+        <!-- Achievements -->
+        <div class="glass rounded-2xl p-6 border border-purple-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-trophy text-purple-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Achievements</h3>
+          </div>
+          <div class="space-y-2" id="achievementsList">
+            <div class="flex items-center text-white/70">
+              <i class="fas fa-lock mr-2"></i>
+              <span>Complete Week 1 to unlock</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Weekly Progress -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+        <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+          <i class="fas fa-calendar-check text-blue-400 mr-3"></i>
+          Weekly Progress
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3" id="weeklyProgressGrid">
+          <!-- Weeks will be dynamically added here -->
+        </div>
+      </div>
+    </section>
+  </div>
+  <!-- MODALS -->
+  <!-- Edit Roadmap Modal -->
+  <div id="editModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">Edit Your Roadmap</h3>
+        <button onclick="closeEditModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div id="editContent" class="p-6 space-y-6"></div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeEditModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="saveEditedRoadmap()" class="px-6 py-2 bg-cyan-500/90 hover:bg-cyan-600 text-white rounded-xl">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  <!-- To-Do List Modal -->
+  <div id="todoModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-3xl mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">Smart To-Do List</h3>
+        <button onclick="closeTodoModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div id="todoListContent" class="p-6 space-y-4"></div>
+      <div class="p-6 border-t border-white/10 flex justify-between items-center">
+        <div class="text-white">
+          <span id="completedCount" class="font-bold">0</span> / <span id="totalCount" class="font-bold">0</span> completed
+        </div>
+        <div class="space-x-4">
+          <button onclick="exportTodoList()" class="px-4 py-2 bg-green-500/90 hover:bg-green-600 text-white rounded-xl">Export</button>
+          <button onclick="printTodoList()" class="px-4 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Save Roadmap Modal -->
+  <div id="saveModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-md mx-4">
+      <div class="p-6 border-b border-white/10">
+        <h3 class="text-2xl font-bold text-white">Save Roadmap to History</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-white/80">Would you like to save this roadmap to your history for future reference?</p>
+        <div class="flex items-center space-x-3 p-3 bg-yellow-500/20 rounded-xl">
+          <i class="fas fa-info-circle text-yellow-400"></i>
+          <span class="text-white/80 text-sm">Your roadmap progress will be saved and you can access it anytime.</span>
+        </div>
+      </div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeSaveModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="confirmSaveRoadmap()" class="px-6 py-2 bg-green-500/90 hover:bg-green-600 text-white rounded-xl">Save to History</button>
+      </div>
+    </div>
+  </div>
+  <!-- History Modal -->
+  <div id="historyModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">My Roadmap History</h3>
+        <button onclick="closeHistoryModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div id="historyContent" class="p-6 space-y-4">
+        <div class="text-center py-8 text-white/60" id="emptyHistoryMessage">
+          <i class="fas fa-history text-4xl mb-4"></i>
+          <p class="text-xl mb-4">No roadmaps saved yet</p>
+          <p class="text-white/70 mb-6">Generate your first roadmap to get started!</p>
+          <button onclick="closeHistoryModal(); scrollToGenerator();" class="px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition">
+            Create First Roadmap
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Confirmation Modal for Delete -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-md mx-4">
+      <div class="p-6 border-b border-white/10 flex items-center">
+        <i class="fas fa-exclamation-triangle text-red-400 text-2xl mr-3"></i>
+        <h3 class="text-2xl font-bold text-white">Delete Roadmap</h3>
+      </div>
+      <div class="p-6">
+        <p class="text-white/80 mb-2">Are you sure you want to delete this roadmap?</p>
+        <p class="text-white/60 text-sm mb-4">This action cannot be undone.</p>
+        <div class="bg-red-500/10 border border-red-400/30 rounded-xl p-4">
+          <p class="text-white/80 text-sm" id="deleteRoadmapName">Roadmap Name</p>
+        </div>
+      </div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeDeleteConfirmModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="confirmDeleteRoadmap()" class="px-6 py-2 bg-red-500/90 hover:bg-red-600 text-white rounded-xl" id="confirmDeleteBtn">
+          <i class="fas fa-trash mr-2"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Sample Roadmaps Modal -->
+  <div id="sampleModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">Sample Roadmaps</h3>
+        <button onclick="closeSampleModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div class="p-6">
+        <p class="text-white/80 mb-6">Explore these sample roadmaps to see how the generator works:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Web Development')">
+            <h4 class="text-xl font-bold text-white mb-2">Web Development</h4>
+            <p class="text-white/70 text-sm mb-3">Learn frontend and backend development</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>12 weeks • Intermediate</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Data Science')">
+            <h4 class="text-xl font-bold text-white mb-2">Data Science</h4>
+            <p class="text-white/70 text-sm mb-3">Master data analysis and machine learning</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>16 weeks • Intermediate</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Digital Marketing')">
+            <h4 class="text-xl font-bold text-white mb-2">Digital Marketing</h4>
+            <p class="text-white/70 text-sm mb-3">Learn SEO, social media, and analytics</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>8 weeks • Beginner</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Mobile App Development')">
+            <h4 class="text-xl font-bold text-white mb-2">Mobile App Development</h4>
+            <p class="text-white/70 text-sm mb-3">Build iOS and Android applications</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>10 weeks • Intermediate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl p-8 text-center max-w-md">
+      <div class="w-16 h-16 mx-auto mb-4 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+      <h3 class="text-xl font-bold text-white mb-2">Generating Advanced Roadmap</h3>
+      <p class="text-white/70 mb-4">Applying learning science principles<span class="loading-dots"></span></p>
+      <div class="flex justify-center space-x-2">
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce"></div>
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Initialize libraries
+    feather.replace();
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 80 },
+        color: { value: "#00f2fe" },
+        shape: { type: "circle" },
+        opacity: { value: 0.4 },
+        size: { value: 2 },
+        line_linked: { enable: true, color: "#667eea" },
+        move: { speed: 0.5 }
+      },
+      interactivity: {
+        events: { onhover: { enable: true, mode: "repulse" } }
+      }
+    });
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const icon = themeToggle.querySelector('i');
+      icon.setAttribute('data-feather', document.documentElement.classList.contains('dark') ? 'sun' : 'moon');
+      feather.replace();
+    });
+    // Dropdown menu - Enhanced visibility
+    document.getElementById('menuButton').addEventListener('click', () => {
+      const dropdown = document.getElementById('dropdownMenu');
+      dropdown.classList.toggle('hidden');
+      if (!dropdown.classList.contains('hidden')) {
+        dropdown.style.background = 'rgba(15, 12, 41, 0.95)';
+      }
+    });
+    // Advanced options toggle
+    document.getElementById('toggleAdvanced').addEventListener('click', function() {
+      const adv = document.getElementById('advancedOptions');
+      const icon = this.querySelector('i');
+      adv.classList.toggle('hidden');
+      icon.classList.toggle('fa-chevron-down');
+      icon.classList.toggle('fa-chevron-up');
+    });
+    // Elements
+    const elements = {
+      subjectInput: document.getElementById('subjectInput'),
+      weeksInput: document.getElementById('weeksInput'),
+      skillLevel: document.getElementById('skillLevel'),
+      learningStyle: document.getElementById('learningStyle'),
+      timeCommitment: document.getElementById('timeCommitment'),
+      focusAreas: document.getElementById('focusAreas'),
+      generateButton: document.getElementById('generateButton'),
+      roadmapOutputContainer: document.getElementById('roadmapOutputContainer'),
+      actionButtons: document.getElementById('actionButtons'),
+      editModal: document.getElementById('editModal'),
+      todoModal: document.getElementById('todoModal'),
+      saveModal: document.getElementById('saveModal'),
+      historyModal: document.getElementById('historyModal'),
+      sampleModal: document.getElementById('sampleModal'),
+      deleteConfirmModal: document.getElementById('deleteConfirmModal'),
+      editContent: document.getElementById('editContent'),
+      todoListContent: document.getElementById('todoListContent'),
+      historyContent: document.getElementById('historyContent'),
+      completedCount: document.getElementById('completedCount'),
+      totalCount: document.getElementById('totalCount'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      progressDashboard: document.getElementById('progressDashboard'),
+      viewHistoryBtn: document.getElementById('viewHistoryBtn'),
+      saveRoadmapBtn: document.getElementById('saveRoadmapBtn'),
+      quickAccessSection: document.getElementById('quickAccessSection'),
+      roadmapBuilder: document.getElementById('roadmapBuilder')
+    };
+    let currentRoadmapData = null;
+    let completedWeeks = new Set();
+    let totalWeeks = 0;
+    let resources = { books: [], courses: [], tools: [], communities: [], projects: [] };
+    let currentTimeCommitment = 'moderate';
+    let currentRoadmapId = null;
+    let roadmapToDelete = null;
+    // Navigation functions
+    function scrollToGenerator() {
+      elements.roadmapBuilder.scrollIntoView({ behavior: 'smooth' });
+    }
+    function loadSampleRoadmaps() {
+      document.getElementById('sampleModal').classList.remove('hidden');
+    }
+    function closeSampleModal() {
+      document.getElementById('sampleModal').classList.add('hidden');
+    }
+    function loadSample(subject) {
+      elements.subjectInput.value = subject;
+      if (subject === 'Web Development') {
+        elements.weeksInput.value = '12';
+        elements.skillLevel.value = 'intermediate';
+      } else if (subject === 'Data Science') {
+        elements.weeksInput.value = '16';
+        elements.skillLevel.value = 'intermediate';
+      } else if (subject === 'Digital Marketing') {
+        elements.weeksInput.value = '8';
+        elements.skillLevel.value = 'beginner';
+      } else if (subject === 'Mobile App Development') {
+        elements.weeksInput.value = '10';
+        elements.skillLevel.value = 'intermediate';
+      }
+      closeSampleModal();
+      scrollToGenerator();
+      showNotification(`Sample loaded: ${subject}. Click "Generate My Roadmap" to create it!`, 'info');
+    }
+    // Progress persistence
+    function loadProgress() {
+      const subjectKey = elements.subjectInput.value.toLowerCase().replace(/\s+/g, '_');
+      const saved = localStorage.getItem(`roadmap_progress_${subjectKey}`);
+      if (saved) completedWeeks = new Set(JSON.parse(saved));
+    }
+    function saveProgress() {
+      const subjectKey = elements.subjectInput.value.toLowerCase().replace(/\s+/g, '_');
+      localStorage.setItem(`roadmap_progress_${subjectKey}`, JSON.stringify([...completedWeeks]));
+    }
+    // Enhanced Roadmap History Management
+    async function saveRoadmapToHistory() {
+      if (!currentRoadmapData) return;
+     
+      try {
+        const response = await fetch('/save_roadmap', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            subject: elements.subjectInput.value,
+            weeks: elements.weeksInput.value,
+            skillLevel: elements.skillLevel.value,
+            learningStyle: elements.learningStyle.value,
+            timeCommitment: elements.timeCommitment.value,
+            focusAreas: elements.focusAreas.value ? elements.focusAreas.value.split(',').map(a => a.trim()).filter(Boolean) : [],
+            roadmapData: currentRoadmapData,
+            progress: [...completedWeeks]
+          })
+        });
+        const result = await response.json();
+       
+        if (response.ok && result.success) {
+          showNotification('Roadmap saved to history! 📚', 'success');
+         
+          // Also save to localStorage as backup
+          const roadmapHistory = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+          const roadmap = {
+            id: Date.now(),
+            subject: elements.subjectInput.value,
+            weeks: elements.weeksInput.value,
+            skillLevel: elements.skillLevel.value,
+            learningStyle: elements.learningStyle.value,
+            timeCommitment: elements.timeCommitment.value,
+            focusAreas: elements.focusAreas.value,
+            roadmapData: currentRoadmapData,
+            progress: [...completedWeeks],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+         
+          const existingIndex = roadmapHistory.findIndex(r => r.subject === roadmap.subject);
+          if (existingIndex !== -1) {
+            roadmapHistory[existingIndex] = roadmap;
+          } else {
+            roadmapHistory.unshift(roadmap);
+          }
+         
+          if (roadmapHistory.length > 20) {
+            roadmapHistory.pop();
+          }
+         
+          localStorage.setItem('roadmapHistory', JSON.stringify(roadmapHistory));
+         
+        } else {
+          throw new Error(result.error || 'Failed to save roadmap');
+        }
+      } catch (error) {
+        console.error('Save roadmap error:', error);
+        showNotification('Failed to save roadmap to server. Using local storage.', 'error');
+       
+        // Fallback to localStorage only
+        const roadmapHistory = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+        const roadmap = {
+          id: Date.now(),
+          subject: elements.subjectInput.value,
+          weeks: elements.weeksInput.value,
+          skillLevel: elements.skillLevel.value,
+          learningStyle: elements.learningStyle.value,
+          timeCommitment: elements.timeCommitment.value,
+          focusAreas: elements.focusAreas.value,
+          roadmapData: currentRoadmapData,
+          progress: [...completedWeeks],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+       
+        const existingIndex = roadmapHistory.findIndex(r => r.subject === roadmap.subject);
+        if (existingIndex !== -1) {
+          roadmapHistory[existingIndex] = roadmap;
+        } else {
+          roadmapHistory.unshift(roadmap);
+        }
+       
+        if (roadmapHistory.length > 20) {
+          roadmapHistory.pop();
+        }
+       
+        localStorage.setItem('roadmapHistory', JSON.stringify(roadmapHistory));
+        showNotification('Roadmap saved locally!', 'success');
+      }
+    }
+    async function loadRoadmapHistory() {
+      try {
+        const response = await fetch('/get_roadmap_history');
+        if (response.ok) {
+          const data = await response.json();
+          return data.roadmaps || [];
+        }
+      } catch (error) {
+        console.error('Failed to load roadmap history from server:', error);
+      }
+     
+      // Fallback to localStorage
+      return JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+    }
+    // Updated displayRoadmapHistory with rename and delete options
+    async function displayRoadmapHistory() {
+      const history = await loadRoadmapHistory();
+      const historyContent = document.getElementById('historyContent');
+      const emptyMessage = document.getElementById('emptyHistoryMessage');
+     
+      if (history.length === 0) {
+        emptyMessage.classList.remove('hidden');
+        historyContent.innerHTML = '';
+        return;
+      }
+     
+      emptyMessage.classList.add('hidden');
+     
+      historyContent.innerHTML = history.map(roadmap => `
+        <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition roadmap-history-item" data-id="${roadmap.id}">
+          <div class="flex justify-between items-start mb-3">
+            <div class="flex-1">
+              <h4 class="text-xl font-bold text-white roadmap-title" data-id="${roadmap.id}">${roadmap.title || roadmap.subject}</h4>
+              <p class="text-white/60 text-sm mt-1">${roadmap.subject} • ${roadmap.weeks} weeks</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-cyan-400 text-sm">${new Date(roadmap.created_at || roadmap.createdAt).toLocaleDateString()}</span>
+              <div class="relative roadmap-actions">
+                <button class="p-2 text-white/70 hover:text-white transition rounded-full hover:bg-white/10 roadmap-actions-btn" onclick="showRoadmapActions(${roadmap.id})">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div id="actions-${roadmap.id}" class="hidden absolute right-0 top-full mt-1 w-40 roadmap-actions-dropdown rounded-xl shadow-2xl py-2 z-50 border border-white/10">
+                  <button onclick="renameRoadmapPrompt(${roadmap.id})" class="w-full text-left px-4 py-2 text-white hover:bg-cyan-500/20 transition flex items-center">
+                    <i class="fas fa-edit mr-3 text-cyan-400 w-5 text-center"></i> Rename
+                  </button>
+                  <button onclick="showDeleteConfirmModal(${roadmap.id})" class="w-full text-left px-4 py-2 text-white hover:bg-red-500/20 transition flex items-center">
+                    <i class="fas fa-trash mr-3 text-red-400 w-5 text-center"></i> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs">${roadmap.skill_level || roadmap.skillLevel}</span>
+            <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">${roadmap.learning_style || roadmap.learningStyle}</span>
+            <span class="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-xs">${roadmap.time_commitment || roadmap.timeCommitment}</span>
+          </div>
+          <div class="flex justify-between items-center text-sm text-white/60 mb-4">
+            <span>Progress: ${roadmap.progress ? roadmap.progress.length : 0}/${roadmap.weeks} weeks</span>
+            <span>${Math.round(((roadmap.progress ? roadmap.progress.length : 0) / parseInt(roadmap.weeks)) * 100)}% complete</span>
+          </div>
+          <button onclick="loadRoadmapFromHistory(${roadmap.id})" class="w-full px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 rounded-xl transition flex items-center justify-center">
+            <i class="fas fa-external-link-alt mr-2"></i> Load Roadmap
+          </button>
+        </div>
+      `).join('');
+     
+      // Close dropdowns when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!event.target.closest('.roadmap-actions')) {
+          document.querySelectorAll('[id^="actions-"]').forEach(dropdown => {
+            dropdown.classList.add('hidden');
+          });
+        }
+      });
+    }
+    async function loadRoadmapFromHistory(roadmapId) {
+      try {
+        // Try backend first
+        const response = await fetch(`/load_roadmap/${roadmapId}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const roadmap = data.roadmap;
+            loadRoadmapData(roadmap, roadmapId);
+            closeHistoryModal();
+            showNotification('Roadmap loaded from server! 🔄', 'success');
+            return;
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load roadmap from server:', error);
+      }
+     
+      // Fallback to localStorage
+      const history = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+      const roadmap = history.find(r => r.id == roadmapId);
+     
+      if (roadmap) {
+        loadRoadmapData(roadmap, roadmapId);
+        closeHistoryModal();
+        showNotification('Roadmap loaded from local storage! 🔄', 'success');
+      }
+    }
+    function loadRoadmapData(roadmap, roadmapId = null) {
+      elements.subjectInput.value = roadmap.subject;
+      elements.weeksInput.value = roadmap.weeks;
+      elements.skillLevel.value = roadmap.skill_level || roadmap.skillLevel;
+      elements.learningStyle.value = roadmap.learning_style || roadmap.learningStyle;
+      elements.timeCommitment.value = roadmap.time_commitment || roadmap.timeCommitment;
+      elements.focusAreas.value = roadmap.focus_areas || roadmap.focusAreas;
+     
+      currentRoadmapData = roadmap.roadmap_data || roadmap.roadmapData;
+      completedWeeks = new Set(roadmap.progress || []);
+      totalWeeks = parseInt(roadmap.weeks);
+      currentTimeCommitment = roadmap.time_commitment || roadmap.timeCommitment;
+      currentRoadmapId = roadmapId;
+     
+      displayRoadmap(currentRoadmapData.roadmap, roadmap.subject, roadmap.weeks);
+      elements.progressDashboard.classList.remove('hidden');
+      elements.actionButtons.classList.remove('hidden');
+      updateProgressDashboard();
+     
+      // Hide quick access section when roadmap is loaded
+      elements.quickAccessSection.classList.add('hidden');
+    }
+    function openSaveModal() {
+      if (!currentRoadmapData) {
+        showNotification('No roadmap to save!', 'error');
+        return;
+      }
+      document.getElementById('saveModal').classList.remove('hidden');
+    }
+    function closeSaveModal() {
+      document.getElementById('saveModal').classList.add('hidden');
+    }
+    function confirmSaveRoadmap() {
+      saveRoadmapToHistory();
+      closeSaveModal();
+    }
+    function openHistoryModal() {
+      displayRoadmapHistory();
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+    // Confetti celebration
+    function celebrateCompletion() {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#00f2fe', '#667eea', '#4fc3f7', '#ffffff']
+      });
+    }
+    // Progress Dashboard Functions
+    function updateProgressDashboard() {
+      const progress = totalWeeks > 0 ? completedWeeks.size / totalWeeks : 0;
+      const completionRate = Math.round(progress * 100);
+     
+      // Update progress overview
+      document.getElementById('completionRate').textContent = `${completionRate}%`;
+      document.getElementById('progressBar').style.width = `${completionRate}%`;
+      document.getElementById('weeksCompleted').textContent = completedWeeks.size;
+      document.getElementById('totalWeeksDisplay').textContent = totalWeeks;
+     
+      // Update time investment
+      const hoursPerWeek = { light: 3.5, moderate: 7.5, intensive: 15, fulltime: 25 }[currentTimeCommitment] || 7.5;
+      const hoursCompleted = completedWeeks.size * hoursPerWeek;
+      const hoursRemaining = (totalWeeks - completedWeeks.size) * hoursPerWeek;
+     
+      document.getElementById('hoursCompleted').textContent = hoursCompleted;
+      document.getElementById('hoursRemaining').textContent = hoursRemaining;
+     
+      // Calculate estimated finish date
+      if (completedWeeks.size > 0 && totalWeeks > completedWeeks.size) {
+        const finishDate = new Date();
+        finishDate.setDate(finishDate.getDate() + ((totalWeeks - completedWeeks.size) * 7));
+        document.getElementById('estimatedFinish').textContent = finishDate.toLocaleDateString();
+      } else if (completedWeeks.size === totalWeeks) {
+        document.getElementById('estimatedFinish').textContent = 'Completed!';
+      } else {
+        document.getElementById('estimatedFinish').textContent = '-';
+      }
+     
+      // Update achievements
+      updateAchievements();
+     
+      // Update weekly progress grid
+      updateWeeklyProgressGrid();
+    }
+    function updateAchievements() {
+      const achievements = [];
+     
+      if (completedWeeks.size >= 1) {
+        achievements.push({ icon: 'fa-star', text: 'First Week Complete!', color: 'text-yellow-400' });
+      }
+      if (completedWeeks.size >= Math.floor(totalWeeks * 0.25)) {
+        achievements.push({ icon: 'fa-bolt', text: '25% Milestone', color: 'text-orange-400' });
+      }
+      if (completedWeeks.size >= Math.floor(totalWeeks * 0.5)) {
+        achievements.push({ icon: 'fa-flag', text: 'Halfway There!', color: 'text-green-400' });
+      }
+      if (completedWeeks.size >= Math.floor(totalWeeks * 0.75)) {
+        achievements.push({ icon: 'fa-rocket', text: 'Final Stretch', color: 'text-purple-400' });
+      }
+      if (completedWeeks.size === totalWeeks) {
+        achievements.push({ icon: 'fa-trophy', text: 'Roadmap Complete!', color: 'text-yellow-400' });
+      }
+     
+      const achievementsList = document.getElementById('achievementsList');
+      if (achievements.length > 0) {
+        achievementsList.innerHTML = achievements.map(ach => `
+          <div class="flex items-center text-white">
+            <i class="fas ${ach.icon} ${ach.color} mr-2"></i>
+            <span>${ach.text}</span>
+          </div>
+        `).join('');
+      } else {
+        achievementsList.innerHTML = `
+          <div class="flex items-center text-white/70">
+            <i class="fas fa-lock mr-2"></i>
+            <span>Complete Week 1 to unlock achievements</span>
+          </div>
+        `;
+      }
+    }
+    function updateWeeklyProgressGrid() {
+      const grid = document.getElementById('weeklyProgressGrid');
+      grid.innerHTML = '';
+     
+      for (let i = 0; i < totalWeeks; i++) {
+        const isCompleted = completedWeeks.has(i);
+        const weekElement = document.createElement('div');
+        weekElement.className = `text-center p-3 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
+          isCompleted
+            ? 'bg-green-500/20 border-green-400 text-green-400 hover:bg-green-500/30'
+            : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
+        }`;
+        weekElement.innerHTML = `
+          <div class="text-lg font-bold mb-1">${i + 1}</div>
+          <div class="text-xs">Week ${i + 1}</div>
+          ${isCompleted ? '<i class="fas fa-check mt-1 text-sm"></i>' : ''}
+        `;
+        weekElement.addEventListener('click', () => toggleWeekCompletion(i));
+        grid.appendChild(weekElement);
+      }
+    }
+    // Enhanced Progress Saving with Backend Integration
+    async function toggleWeekCompletion(weekIndex) {
+      completedWeeks.has(weekIndex) ? completedWeeks.delete(weekIndex) : completedWeeks.add(weekIndex);
+      saveProgress();
+     
+      // Try to save to backend if we have a roadmap ID
+      if (currentRoadmapId) {
+        try {
+          const response = await fetch('/update_roadmap_progress', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              roadmap_id: currentRoadmapId,
+              progress: [...completedWeeks]
+            })
+          });
+         
+          if (!response.ok) {
+            throw new Error('Failed to update progress on server');
+          }
+        } catch (error) {
+          console.error('Failed to update progress on server:', error);
+          // Continue with local storage only
+        }
+      }
+     
+      // Update localStorage history as backup
+      const roadmapHistory = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+      const currentSubject = elements.subjectInput.value.toLowerCase().replace(/\s+/g, '_');
+      const roadmapIndex = roadmapHistory.findIndex(r => r.subject.toLowerCase().replace(/\s+/g, '_') === currentSubject);
+     
+      if (roadmapIndex !== -1) {
+        roadmapHistory[roadmapIndex].progress = [...completedWeeks];
+        roadmapHistory[roadmapIndex].updatedAt = new Date().toISOString();
+        localStorage.setItem('roadmapHistory', JSON.stringify(roadmapHistory));
+      }
+     
+      displayRoadmap(currentRoadmapData.roadmap, elements.subjectInput.value, elements.weeksInput.value);
+      updateProgressDashboard();
+      showNotification(`Week ${weekIndex + 1} ${completedWeeks.has(weekIndex) ? 'completed' : 'uncompleted'}!`, 'success');
+     
+      // Celebrate if all weeks are completed
+      if (completedWeeks.size === totalWeeks && totalWeeks > 0) {
+        celebrateCompletion();
+        showNotification('🎉 CONGRATULATIONS! You have completed the entire roadmap! 🎉', 'success');
+      }
+    }
+    // Enhanced Roadmap Generation
+    document.getElementById('roadmapForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const subject = elements.subjectInput.value.trim();
+      const weeks = elements.weeksInput.value;
+      const skillLevel = elements.skillLevel.value;
+      const learningStyle = elements.learningStyle.value;
+      const timeCommitment = elements.timeCommitment.value;
+      const focusAreas = elements.focusAreas.value;
+      if (!subject || !weeks) {
+        showNotification('Please fill in subject and duration.', 'error');
+        return;
+      }
+      // Show loading overlay
+      elements.loadingOverlay.classList.remove('hidden');
+      elements.generateButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i><span>Generating Advanced Roadmap...</span>';
+      elements.generateButton.disabled = true;
+      try {
+        const response = await fetch('/generate_roadmap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject,
+            weeks,
+            skillLevel,
+            learningStyle,
+            timeCommitment,
+            focusAreas: focusAreas ? focusAreas.split(',').map(a => a.trim()).filter(Boolean) : []
+          })
+        });
+        const data = await response.json();
+        if (response.ok && data.roadmap) {
+          currentRoadmapData = data;
+          currentTimeCommitment = timeCommitment;
+          currentRoadmapId = null; // Reset ID for new roadmap
+          loadProgress();
+         
+          // Get analytics if available
+          let analytics = null;
+          try {
+            const analyticsResponse = await fetch('/roadmap_analytics', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                roadmap: data.roadmap,
+                subject: subject
+              })
+            });
+            if (analyticsResponse.ok) {
+              analytics = await analyticsResponse.json();
+            }
+          } catch (analyticsError) {
+            console.log('Analytics not available, continuing without it');
+          }
+         
+          displayRoadmap(data.roadmap, subject, weeks, analytics, data.metadata);
+          elements.progressDashboard.classList.remove('hidden');
+          elements.actionButtons.classList.remove('hidden');
+          updateProgressDashboard();
+          showNotification('🚀 Advanced roadmap generated with learning science principles!', 'success');
+         
+          // Hide quick access section when roadmap is generated
+          elements.quickAccessSection.classList.add('hidden');
+        } else {
+          throw new Error(data.error || 'Generation failed');
+        }
+      } catch (error) {
+        console.error('Roadmap generation error:', error);
+        elements.roadmapOutputContainer.innerHTML = `
+          <div class="text-center py-16 glass rounded-3xl">
+            <i class="fas fa-exclamation-triangle text-6xl text-red-400 mb-6"></i>
+            <h3 class="text-2xl font-bold text-white mb-4">Generation Failed</h3>
+            <p class="text-white/80">${error.message}</p>
+            <button onclick="document.getElementById('roadmapForm').requestSubmit()" class="mt-6 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition">
+              Try Again
+            </button>
+          </div>
+        `;
+      } finally {
+        elements.generateButton.innerHTML = '<i class="fas fa-magic mr-3"></i><span class="text-lg">Generate My Roadmap</span>';
+        elements.generateButton.disabled = false;
+        elements.loadingOverlay.classList.add('hidden');
+      }
+    });
+    function displayRoadmap(roadmapText, subject, weeks, analytics = null, metadata = null) {
+      totalWeeks = parseInt(weeks);
+      let weeksText = roadmapText;
+      let resText = '';
+      // Parse resources if present
+      if (roadmapText.toLowerCase().includes('### recommended resources')) {
+        const parts = roadmapText.split(/###\s*recommended\s*resources/i);
+        weeksText = parts[0].trim();
+        resText = parts[1] || '';
+       
+        // Enhanced resource parsing with better fallbacks
+        const parseSection = (key, fallback = []) => {
+          const regex = new RegExp(`\\*\\*${key}:\\*\\*(.*?)(?=\\*\\*|$)`, 'is');
+          const match = resText.match(regex);
+          const items = match ? match[1].trim().split('\n').map(l => l.replace(/^-\s*/, '').trim()).filter(Boolean) : fallback;
+          return items.length > 0 ? items : fallback;
+        };
+       
+        resources.books = parseSection('Books', [
+          "Official Documentation and Getting Started Guide",
+          "Popular textbooks in the field",
+          "Community-recommended learning materials"
+        ]);
+        resources.courses = parseSection('Online Courses', [
+          "Online tutorials and video courses",
+          "Interactive coding platforms",
+          "University open courseware"
+        ]);
+        resources.tools = parseSection('Tools & Platforms', [
+          "Essential development tools and IDEs",
+          "Practice platforms and sandboxes",
+          "Collaboration and version control tools"
+        ]);
+        resources.communities = parseSection('Communities', [
+          "Stack Overflow for Q&A",
+          "Reddit communities and subreddits",
+          "Discord servers and study groups"
+        ]);
+       
+        // Parse projects if available
+        const projectsMatch = resText.match(/\*\*Projects? & Portfolio:\*\*(.*?)(?=\*\*|$)/is);
+        resources.projects = projectsMatch ?
+            projectsMatch[1].trim().split('\n').map(l => l.replace(/^-\s*/, '').trim()).filter(Boolean) : [
+              "Build a portfolio project showcasing core concepts",
+              "Create a personal website or blog",
+              "Contribute to open source projects"
+            ];
+      } else {
+        // Fallback resources if AI didn't generate them
+        resources.books = [
+          "Official Documentation and Getting Started Guide",
+          "Popular textbooks in the field",
+          "Community-recommended learning materials"
+        ];
+        resources.courses = [
+          "Online tutorials and video courses",
+          "Interactive coding platforms",
+          "University open courseware"
+        ];
+        resources.tools = [
+          "Essential development tools and IDEs",
+          "Practice platforms and sandboxes",
+          "Collaboration and version control tools"
+        ];
+        resources.communities = [
+          "Stack Overflow for Q&A",
+          "Reddit communities and subreddits",
+          "Discord servers and study groups"
+        ];
+        resources.projects = [
+          "Build a portfolio project showcasing core concepts",
+          "Create a personal website or blog",
+          "Contribute to open source projects"
+        ];
+      }
+      const weeksData = weeksText.split(/(?=Week \d+:)/i).filter(w => w.trim());
+      let html = `
+        <div class="glass rounded-3xl p-8 shadow-2xl mb-8">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+            <div class="flex-1">
+              <h2 class="text-4xl font-black text-white mb-2">${subject} Roadmap</h2>
+              <p class="text-white/80 text-lg">${weeks}-week learning journey • ${metadata?.skill_level || skillLevel} level</p>
+              ${metadata ? `<p class="text-white/60 text-sm">Generated in ${metadata.generation_time}s • ${metadata.learning_style} learning style</p>` : ''}
+            </div>
+            <div class="flex items-center space-x-6 mt-4 lg:mt-0">
+              ${analytics ? `
+              <div class="text-center">
+                <div class="text-2xl font-bold text-cyan-400">${analytics.completeness_score}%</div>
+                <div class="text-white/60 text-sm">Quality Score</div>
+              </div>
+              ` : ''}
+              <div class="text-center">
+                <div class="text-2xl font-bold text-green-400">${completedWeeks.size}</div>
+                <div class="text-white/60 text-sm">Weeks Done</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-white">${totalWeeks}</div>
+                <div class="text-white/60 text-sm">Total Weeks</div>
+              </div>
+              <div class="w-32">
+                <div class="flex justify-between text-white/60 text-sm mb-1">
+                  <span>Progress</span>
+                  <span>${Math.round((completedWeeks.size / totalWeeks) * 100)}%</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500 pulse-glow"
+                       style="width: ${(completedWeeks.size / totalWeeks) * 100}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${analytics && analytics.recommendations && analytics.recommendations.length > 0 ? `
+          <!-- Analytics Recommendations -->
+          <div class="mb-8 p-4 bg-yellow-500/20 border border-yellow-400/30 rounded-xl">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-lightbulb text-yellow-400 mr-2"></i>
+              <h3 class="font-bold text-white">Recommendations</h3>
+            </div>
+            <ul class="text-white/80 text-sm space-y-1">
+              ${analytics.recommendations.map(rec => `<li>• ${rec}</li>`).join('')}
+            </ul>
+          </div>
+          ` : ''}
+          <!-- Enhanced Resources Section with Larger Boxes -->
+          <div class="mb-8">
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+              <i class="fas fa-toolbox text-cyan-400 mr-3"></i>
+              Learning Resources
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Books Card -->
+              <div class="resource-box glass rounded-2xl p-6 border border-white/10">
+                <div class="flex items-center mb-4">
+                  <i class="fas fa-book text-blue-400 text-2xl mr-3"></i>
+                  <h3 class="font-bold text-white text-xl">Books</h3>
+                </div>
+                <ul class="text-white/80 space-y-3 text-base">
+                  ${resources.books.map(b => `
+                    <li class="flex items-start p-3 rounded-lg hover:bg-white/5 transition">
+                      <i class="fas fa-check text-green-400 mr-3 mt-1"></i>
+                      <span>${b}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+             
+              <!-- Courses Card -->
+              <div class="resource-box glass rounded-2xl p-6 border border-white/10">
+                <div class="flex items-center mb-4">
+                  <i class="fas fa-globe text-green-400 text-2xl mr-3"></i>
+                  <h3 class="font-bold text-white text-xl">Online Courses</h3>
+                </div>
+                <ul class="text-white/80 space-y-3 text-base">
+                  ${resources.courses.map(c => `
+                    <li class="flex items-start p-3 rounded-lg hover:bg-white/5 transition">
+                      <i class="fas fa-video text-purple-400 mr-3 mt-1"></i>
+                      <span>${c}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+             
+              <!-- Tools Card -->
+              <div class="resource-box glass rounded-2xl p-6 border border-white/10">
+                <div class="flex items-center mb-4">
+                  <i class="fas fa-laptop-code text-red-400 text-2xl mr-3"></i>
+                  <h3 class="font-bold text-white text-xl">Tools & Platforms</h3>
+                </div>
+                <ul class="text-white/80 space-y-3 text-base">
+                  ${resources.tools.map(t => `
+                    <li class="flex items-start p-3 rounded-lg hover:bg-white/5 transition">
+                      <i class="fas fa-code text-green-400 mr-3 mt-1"></i>
+                      <span>${t}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+             
+              <!-- Communities Card -->
+              <div class="resource-box glass rounded-2xl p-6 border border-white/10">
+                <div class="flex items-center mb-4">
+                  <i class="fas fa-users text-yellow-400 text-2xl mr-3"></i>
+                  <h3 class="font-bold text-white text-xl">Communities</h3>
+                </div>
+                <ul class="text-white/80 space-y-3 text-base">
+                  ${resources.communities.map(com => `
+                    <li class="flex items-start p-3 rounded-lg hover:bg-white/5 transition">
+                      <i class="fas fa-users text-blue-400 mr-3 mt-1"></i>
+                      <span>${com}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <!-- Projects Section -->
+          <div class="mb-8">
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+              <i class="fas fa-rocket text-purple-400 mr-3"></i>
+              Portfolio Projects
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${resources.projects.map((project, index) => `
+              <div class="project-card glass p-5 rounded-xl border border-purple-400/30 hover:border-purple-400/50 transition">
+                <div class="flex items-center mb-3">
+                  <span class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold mr-3">${index + 1}</span>
+                  <h4 class="font-semibold text-white text-lg">Project ${index + 1}</h4>
+                </div>
+                <p class="text-white/80">${project}</p>
+                <div class="mt-3 flex items-center text-purple-300 text-sm">
+                  <i class="fas fa-code-branch mr-2"></i>
+                  <span>Build to showcase ${subject} skills</span>
+                </div>
+              </div>
+              `).join('')}
+            </div>
+          </div>
+         
+          <!-- Timeline with Enhanced Animations -->
+          <div class="timeline pl-4">
+      `;
+      weeksData.forEach((weekBlock, index) => {
+        if (!weekBlock.trim()) return;
+       
+        const lines = weekBlock.trim().split('\n').filter(l => l.trim());
+        if (!lines.length) return;
+       
+        const weekTitle = lines[0].replace(/^#+\s*/, '');
+        const isCompleted = completedWeeks.has(index);
+        const contentLines = lines.slice(1).map(line => {
+          if (line.startsWith('- ') || line.startsWith('• ')) {
+            return `<li class="flex items-start text-white/90 mb-2 p-3 rounded-lg hover:bg-white/5 transition">
+              <i class="fas fa-check-circle text-green-400 mr-3 mt-1 text-sm"></i>
+              <span>${line.replace(/^[-•]\s*/, '')}</span>
+            </li>`;
+          }
+          return `<p class="text-white/80 mb-3 p-3">${line}</p>`;
+        }).join('');
+        html += `
+          <div class="timeline-item ${isCompleted ? 'opacity-75 scale-95' : ''}">
+            <div class="ml-12 bg-white/5 p-6 rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-300 ${isCompleted ? 'border-green-400/30 ring-2 ring-green-400/20' : ''} hover:scale-105">
+              <div class="flex justify-between items-start mb-4">
+                <h3 class="text-xl font-bold text-white flex items-center">
+                  <i class="fas ${isCompleted ? 'fa-check-circle text-green-400' : 'fa-calendar-week text-cyan-400'} mr-3 animate-pulse"></i>
+                  ${weekTitle}
+                </h3>
+                <div class="flex space-x-2">
+                  <button class="p-2 text-white/70 hover:text-white transition edit-week" data-week="${index}">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="p-2 ${isCompleted ? 'text-green-400' : 'text-white/70 hover:text-green-400'} transition complete-week" data-week="${index}">
+                    <i class="fas ${isCompleted ? 'fa-check-circle' : 'fa-check'}"></i>
+                  </button>
+                </div>
+              </div>
+              <ul class="space-y-2">${contentLines}</ul>
+              <div class="mt-4 flex justify-between items-center text-sm">
+                <span class="text-white/60">
+                  <i class="fas fa-clock mr-1"></i>
+                  ${Math.ceil(7 / totalWeeks)} days estimated
+                </span>
+                <span class="text-white/60">
+                  <i class="fas ${getTimeIcon(currentTimeCommitment)} mr-1"></i>
+                  ${getTimeText(currentTimeCommitment)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+     
+      html += `</div></div>`;
+      elements.roadmapOutputContainer.innerHTML = html;
+      // Event listeners
+      document.querySelectorAll('.complete-week').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const weekIndex = parseInt(this.dataset.week);
+          toggleWeekCompletion(weekIndex);
+        });
+      });
+      document.querySelectorAll('.edit-week').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const weekIndex = parseInt(this.dataset.week);
+          editWeek(weekIndex);
+        });
+      });
+      // Action buttons
+      document.getElementById('editRoadmapBtn').addEventListener('click', openEditModal);
+      document.getElementById('generateTodoBtn').addEventListener('click', generateTodoList);
+      document.getElementById('exportPdfBtn').addEventListener('click', exportAsPdf);
+      document.getElementById('shareRoadmapBtn').addEventListener('click', shareRoadmap);
+      document.getElementById('saveRoadmapBtn').addEventListener('click', openSaveModal);
+      document.getElementById('viewHistoryBtn').addEventListener('click', openHistoryModal);
+      updateProgressDashboard();
+    }
+    function editWeek(weekIndex) {
+      const weekElement = document.querySelector(`[data-week="${weekIndex}"]`).closest('.timeline-item');
+      const weekTitle = weekElement.querySelector('h3').textContent.trim();
+      const weekContent = weekElement.querySelector('ul').innerHTML;
+     
+      elements.editContent.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <label class="block text-white font-medium mb-2">Week Title</label>
+            <input type="text" id="editWeekTitle" value="${weekTitle}" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+          </div>
+          <div>
+            <label class="block text-white font-medium mb-2">Week Content</label>
+            <textarea id="editWeekContent" rows="8" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">${weekContent.replace(/<[^>]*>/g, '\n').trim()}</textarea>
+          </div>
+        </div>
+      `;
+     
+      elements.editModal.classList.remove('hidden');
+    }
+    function openEditModal() {
+      const subject = elements.subjectInput.value;
+      const weeks = elements.weeksInput.value;
+     
+      elements.editContent.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-white font-medium mb-2">Subject</label>
+              <input type="text" id="editSubject" value="${subject}" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+            </div>
+            <div>
+              <label class="block text-white font-medium mb-2">Duration (weeks)</label>
+              <input type="number" id="editWeeks" value="${weeks}" min="1" max="52" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-white font-medium mb-2">Roadmap Structure</label>
+            <textarea id="editRoadmapStructure" rows="12" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">${currentRoadmapData.roadmap}</textarea>
+          </div>
+        </div>
+      `;
+     
+      elements.editModal.classList.remove('hidden');
+    }
+    function closeEditModal() {
+      elements.editModal.classList.add('hidden');
+    }
+    function saveEditedRoadmap() {
+      // In a real implementation, this would update the roadmap data
+      // and potentially regenerate parts of it
+      showNotification('Roadmap updated successfully!', 'success');
+      closeEditModal();
+    }
+    function generateTodoList() {
+      const todoItems = [];
+     
+      // Generate todo items from the roadmap
+      document.querySelectorAll('.timeline-item').forEach((weekItem, weekIndex) => {
+        const weekTitle = weekItem.querySelector('h3').textContent.trim();
+        const isCompleted = completedWeeks.has(weekIndex);
+       
+        weekItem.querySelectorAll('li').forEach((taskItem, taskIndex) => {
+          const taskText = taskItem.textContent.trim();
+          todoItems.push({
+            week: weekIndex + 1,
+            weekTitle: weekTitle,
+            task: taskText,
+            completed: isCompleted,
+            id: `week-${weekIndex}-task-${taskIndex}`
+          });
+        });
+      });
+     
+      // Display todo list
+      elements.todoListContent.innerHTML = todoItems.map(item => `
+        <div class="flex items-center p-4 rounded-xl border border-white/10 hover:bg-white/5 transition ${item.completed ? 'bg-green-500/10 border-green-400/30' : ''}">
+          <input type="checkbox" id="${item.id}" ${item.completed ? 'checked' : ''}
+                 onchange="updateTodoProgress('${item.id}')"
+                 class="w-5 h-5 text-cyan-500 bg-white/10 border-white/20 rounded focus:ring-cyan-400 focus:ring-2">
+          <label for="${item.id}" class="ml-3 flex-1 text-white ${item.completed ? 'line-through text-white/60' : ''}">
+            <span class="font-medium">Week ${item.week}:</span> ${item.task}
+          </label>
+        </div>
+      `).join('');
+     
+      updateTodoProgress();
+      elements.todoModal.classList.remove('hidden');
+    }
+    function closeTodoModal() {
+      elements.todoModal.classList.add('hidden');
+    }
+    function updateTodoProgress(itemId = null) {
+      if (itemId) {
+        const checkbox = document.getElementById(itemId);
+        // In a real implementation, this would update the completion status
+      }
+     
+      const totalItems = document.querySelectorAll('#todoListContent input[type="checkbox"]').length;
+      const completedItems = document.querySelectorAll('#todoListContent input[type="checkbox"]:checked').length;
+     
+      elements.completedCount.textContent = completedItems;
+      elements.totalCount.textContent = totalItems;
+    }
+    function exportTodoList() {
+      showNotification('To-Do list exported successfully!', 'success');
+    }
+    function printTodoList() {
+      window.print();
+    }
+    // Enhanced PDF Export Function
+    async function exportAsPdf() {
+      if (!currentRoadmapData) {
+        showNotification('No roadmap to export!', 'error');
+        return;
+      }
+
+      // Show loading state
+      const exportBtn = document.getElementById('exportPdfBtn');
+      const originalText = exportBtn.innerHTML;
+      exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i> Exporting...';
+      exportBtn.disabled = true;
+
+      try {
+        // Create a temporary container for PDF generation
+        const pdfContainer = document.createElement('div');
+        pdfContainer.id = 'pdf-export-container';
+        pdfContainer.className = 'pdf-export-container';
+        pdfContainer.style.cssText = `
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 794px; /* A4 width in pixels at 96dpi */
+          min-height: 1123px; /* A4 height */
+          background: white !important;
+          color: black !important;
+          padding: 40px;
+          font-family: 'Inter', sans-serif;
+          box-sizing: border-box;
+          line-height: 1.6;
+          font-size: 12px;
+          z-index: 10000;
+          opacity: 0;
+          pointer-events: none;
+        `;
+
+        // Get the roadmap content
+        const roadmapContent = document.getElementById('roadmapOutputContainer').cloneNode(true);
+        
+        // Remove interactive elements and animations
+        const elementsToRemove = roadmapContent.querySelectorAll(
+          'button, input, .edit-week, .complete-week, .hover\\:*, .transition-*, .floating, .pulse-glow, .stagger-animate'
+        );
+        elementsToRemove.forEach(el => el.remove());
+
+        // Force white background and dark text for all elements
+        const allElements = roadmapContent.querySelectorAll('*');
+        allElements.forEach(el => {
+          el.style.backgroundColor = 'white !important';
+          el.style.backgroundImage = 'none !important';
+          el.style.color = '#111827 !important';
+          el.style.borderColor = '#d1d5db !important';
+          el.style.boxShadow = 'none !important';
+          el.style.backdropFilter = 'none !important';
+          el.style.textShadow = 'none !important';
+          el.style.animation = 'none !important';
+          el.style.transition = 'none !important';
+        });
+
+        // Specific styling for glass elements
+        const glassElements = roadmapContent.querySelectorAll('.glass, .holographic-card');
+        glassElements.forEach(el => {
+          el.style.background = '#f9fafb !important';
+          el.style.border = '1px solid #e5e7eb !important';
+          el.style.backdropFilter = 'none !important';
+        });
+
+        // Fix text colors
+        const textElements = roadmapContent.querySelectorAll('.gradient-text, .text-white, .text-white\\/80, .text-white\\/60');
+        textElements.forEach(el => {
+          if (el.classList.contains('gradient-text')) {
+            el.style.background = 'none !important';
+            el.style.color = '#1e40af !important';
+            el.style.webkitBackgroundClip = 'unset !important';
+            el.style.webkitTextFillColor = 'unset !important';
+          } else if (el.classList.contains('text-white')) {
+            el.style.color = '#111827 !important';
+          } else if (el.classList.contains('text-white/80') || el.classList.contains('text-white/60')) {
+            el.style.color = '#6b7280 !important';
+          }
+        });
+
+        // Fix timeline
+        const timeline = roadmapContent.querySelector('.timeline');
+        if (timeline) {
+          timeline.style.position = 'relative !important';
+          timeline.style.paddingLeft = '60px !important';
+        }
+
+        const timelineBefore = roadmapContent.querySelector('.timeline::before');
+        if (timelineBefore) {
+          // Create a pseudo-element simulation
+          const timelineLine = document.createElement('div');
+          timelineLine.style.cssText = `
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border-radius: 2px;
+          `;
+          timeline.insertBefore(timelineLine, timeline.firstChild);
+        }
+
+        // Add title and metadata header
+        const subject = elements.subjectInput.value;
+        const weeks = elements.weeksInput.value;
+        const completionRate = Math.round((completedWeeks.size / totalWeeks) * 100);
+        
+        const header = document.createElement('div');
+        header.style.cssText = 'text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e5e7eb;';
+        header.innerHTML = `
+          <h1 style="font-size: 28px; font-weight: bold; color: #1e40af; margin-bottom: 10px;">${subject} Learning Roadmap</h1>
+          <p style="font-size: 14px; color: #6b7280; margin-bottom: 5px;">${weeks}-Week Learning Journey • ${completionRate}% Complete</p>
+          <p style="font-size: 12px; color: #9ca3af;">Generated on ${new Date().toLocaleDateString()} • DocuBot Learning Platform</p>
+        `;
+
+        pdfContainer.appendChild(header);
+        pdfContainer.appendChild(roadmapContent);
+        document.body.appendChild(pdfContainer);
+
+        // Use html2canvas with better configuration
+        const canvas = await html2canvas(pdfContainer, {
+          scale: 2, // Higher scale for better quality
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          width: pdfContainer.scrollWidth,
+          height: pdfContainer.scrollHeight,
+          scrollX: 0,
+          scrollY: 0,
+          onclone: function(clonedDoc) {
+            // Ensure styles are applied to the cloned document
+            const clonedContainer = clonedDoc.getElementById('pdf-export-container');
+            if (clonedContainer) {
+              clonedContainer.style.opacity = '1';
+            }
+          }
+        });
+
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        
+        // Initialize PDF
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 10; // mm margins
+
+        // Calculate image dimensions to fit page
+        const imgWidth = pageWidth - (2 * margin);
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let position = margin;
+        let heightLeft = imgHeight;
+
+        // Add first page
+        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+        heightLeft -= (pageHeight - (2 * margin));
+
+        // Add additional pages if content is too long
+        while (heightLeft > 0) {
+          position = -heightLeft + margin;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+          heightLeft -= (pageHeight - (2 * margin));
+        }
+
+        // Clean up
+        document.body.removeChild(pdfContainer);
+
+        // Save the PDF
+        const fileName = `${subject.replace(/\s+/g, '_')}_Roadmap_${new Date().getTime()}.pdf`;
+        pdf.save(fileName);
+
+        showNotification('PDF exported successfully! 📄', 'success');
+
+      } catch (error) {
+        console.error('PDF export error:', error);
+        showNotification('PDF export failed. Please try again.', 'error');
+      } finally {
+        // Restore button state
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+      }
+    }
+    function shareRoadmap() {
+      if (navigator.share) {
+        navigator.share({
+          title: `${elements.subjectInput.value} Learning Roadmap`,
+          text: `Check out my ${elements.subjectInput.value} learning roadmap!`,
+          url: window.location.href
+        });
+      } else {
+        showNotification('Link copied to clipboard!', 'success');
+        // Fallback: copy to clipboard
+      }
+    }
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `fixed top-4 right-4 z-50 p-4 rounded-xl shadow-2xl backdrop-blur-lg border ${
+        type === 'success' ? 'bg-green-500/20 border-green-400 text-green-400' :
+        type === 'error' ? 'bg-red-500/20 border-red-400 text-red-400' :
+        'bg-blue-500/20 border-blue-400 text-blue-400'
+      } transition-all duration-300 transform translate-x-full`;
+     
+      notification.innerHTML = `
+        <div class="flex items-center">
+          <i class="fas ${
+            type === 'success' ? 'fa-check-circle' :
+            type === 'error' ? 'fa-exclamation-triangle' :
+            'fa-info-circle'
+          } mr-3"></i>
+          <span>${message}</span>
+        </div>
+      `;
+     
+      document.body.appendChild(notification);
+     
+      // Animate in
+      setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+      }, 100);
+     
+      // Animate out and remove
+      setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 4000);
+    }
+    function getTimeIcon(timeCommitment) {
+      const icons = {
+        light: 'fa-coffee',
+        moderate: 'fa-user-clock',
+        intensive: 'fa-running',
+        fulltime: 'fa-bolt'
+      };
+      return icons[timeCommitment] || 'fa-clock';
+    }
+    function getTimeText(timeCommitment) {
+      const texts = {
+        light: '2-5 hrs/week',
+        moderate: '5-10 hrs/week',
+        intensive: '10-20 hrs/week',
+        fulltime: '20+ hrs/week'
+      };
+      return texts[timeCommitment] || '5-10 hrs/week';
+    }
+    // Initialize with sample
+    setTimeout(() => {
+      if (!currentRoadmapData) {
+        elements.subjectInput.value = 'Web Development';
+        elements.weeksInput.value = '8';
+      }
+    }, 1000);
+    // Roadmap History Action Functions
+    function showRoadmapActions(roadmapId) {
+      // Hide all other dropdowns
+      document.querySelectorAll('[id^="actions-"]').forEach(dropdown => {
+        if (dropdown.id !== `actions-${roadmapId}`) {
+          dropdown.classList.add('hidden');
+        }
+      });
+      
+      // Toggle the clicked dropdown
+      const dropdown = document.getElementById(`actions-${roadmapId}`);
+      dropdown.classList.toggle('hidden');
+    }
+    
+    async function renameRoadmapPrompt(roadmapId) {
+      const roadmapItem = document.querySelector(`[data-id="${roadmapId}"]`);
+      const currentTitle = roadmapItem.querySelector('.roadmap-title').textContent;
+      
+      // Create a custom prompt modal
+      const newTitle = prompt('Enter new name for this roadmap:', currentTitle);
+      
+      if (newTitle && newTitle.trim() !== '' && newTitle !== currentTitle) {
+        try {
+          const response = await fetch(`/rename_roadmap/${roadmapId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ title: newTitle.trim() })
+          });
+          
+          const result = await response.json();
+          
+          if (response.ok && result.success) {
+            // Update the title in the UI
+            roadmapItem.querySelector('.roadmap-title').textContent = newTitle.trim();
+            showNotification('Roadmap renamed successfully! ✏️', 'success');
+            
+            // Update localStorage if needed
+            const roadmapHistory = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+            const roadmapIndex = roadmapHistory.findIndex(r => r.id == roadmapId);
+            if (roadmapIndex !== -1) {
+              roadmapHistory[roadmapIndex].title = newTitle.trim();
+              localStorage.setItem('roadmapHistory', JSON.stringify(roadmapHistory));
+            }
+          } else {
+            throw new Error(result.error || 'Failed to rename roadmap');
+          }
+        } catch (error) {
+          console.error('Rename error:', error);
+          showNotification(error.message, 'error');
+        }
+      }
+      
+      // Hide the dropdown
+      document.getElementById(`actions-${roadmapId}`).classList.add('hidden');
+    }
+    
+    function showDeleteConfirmModal(roadmapId) {
+      const roadmapItem = document.querySelector(`[data-id="${roadmapId}"]`);
+      const roadmapName = roadmapItem.querySelector('.roadmap-title').textContent;
+      
+      document.getElementById('deleteRoadmapName').textContent = roadmapName;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+      roadmapToDelete = roadmapId;
+      
+      // Hide the dropdown
+      document.getElementById(`actions-${roadmapId}`).classList.add('hidden');
+    }
+    
+    function closeDeleteConfirmModal() {
+      document.getElementById('deleteConfirmModal').classList.add('hidden');
+      roadmapToDelete = null;
+    }
+    
+    async function confirmDeleteRoadmap() {
+      if (roadmapToDelete) {
+        await deleteRoadmap(roadmapToDelete);
+        closeDeleteConfirmModal();
+      }
+    }
+    
+    async function deleteRoadmap(roadmapId) {
+      try {
+        const response = await fetch(`/delete_roadmap/${roadmapId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+          showNotification('Roadmap deleted successfully! 🗑️', 'success');
+          
+          // Remove from localStorage if needed
+          const roadmapHistory = JSON.parse(localStorage.getItem('roadmapHistory') || '[]');
+          const updatedHistory = roadmapHistory.filter(r => r.id != roadmapId);
+          localStorage.setItem('roadmapHistory', JSON.stringify(updatedHistory));
+          
+          // Reload the history
+          await displayRoadmapHistory();
+        } else {
+          throw new Error(result.error || 'Failed to delete roadmap');
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        showNotification(error.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

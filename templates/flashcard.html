@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Flashcard Generator - DocuBot AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --bg-gradient: linear-gradient(-45deg, #4d496c, #302b63, #24243e);
+    }
+   
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+    }
+   
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+   
+    .glass {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+   
+    .dark .glass {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+   
+    /* Dropdown Fix: Stronger contrast */
+    #dropdownMenu {
+      background: rgba(15, 12, 41, 0.95) !important;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white !important;
+    }
+   
+    #dropdownMenu a {
+      color: white !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+   
+    #dropdownMenu a:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #00f2fe !important;
+    }
+   
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+   
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+   
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite alternate;
+    }
+   
+    @keyframes pulse-glow {
+      from { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+      to { box-shadow: 0 0 30px rgba(102, 126, 234, 0.8); }
+    }
+   
+    .gradient-text {
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+   
+    /* Flashcard Flip */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+      height: 220px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    
+    .flip-card-front {
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+    }
+    
+    .dark .flip-card-front {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: white;
+    }
+    
+    .dark .flip-card-back {
+      background: linear-gradient(135deg, #312e81, #3730a3);
+      color: white;
+    }
+
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-top-color: #3b82f6;
+      border-left-color: #3b82f6;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Loading animation */
+    .loading-dots {
+      display: inline-block;
+    }
+    .loading-dots:after {
+      content: '...';
+      animation: loading-dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes loading-dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+    
+    /* Quick Access Cards */
+    .quick-access-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+   
+    .quick-access-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Flashcard Stats */
+    .stats-card {
+      transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Dark mode */
+    .dark {
+      --primary-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      --bg-gradient: linear-gradient(-45deg, #1e1b4b, #2a1d4e, #1a1a2e, #16213e);
+      background: var(--bg-gradient);
+    }
+    
+    /* Completion confetti */
+    .completion-confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    
+    /* Stagger animation */
+    .stagger-animate > * {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: stagger 0.5s ease forwards;
+    }
+   
+    .stagger-animate > *:nth-child(1) { animation-delay: 0.1s; }
+    .stagger-animate > *:nth-child(2) { animation-delay: 0.2s; }
+    .stagger-animate > *:nth-child(3) { animation-delay: 0.3s; }
+    .stagger-animate > *:nth-child(4) { animation-delay: 0.4s; }
+    .stagger-animate > *:nth-child(5) { animation-delay: 0.5s; }
+   
+    @keyframes stagger {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* History item actions */
+    .history-actions {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    
+    .history-item:hover .history-actions {
+      opacity: 1;
+    }
+    
+    /* Rename modal input */
+    .rename-input {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: white;
+      width: 100%;
+      font-size: 14px;
+    }
+    
+    .rename-input:focus {
+      outline: none;
+      border-color: #00f2fe;
+      box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.2);
+    }
+
+  </style>
+</head>
+
+<body class="min-h-screen transition-colors duration-500">
+  <!-- Animated Background Particles -->
+  <div id="particles-js" class="fixed inset-0 z-0"></div>
+  
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 w-full z-50 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="floating">
+          <i class="fas fa-brain text-2xl text-cyan-400"></i>
+        </div>
+        <span class="font-bold text-xl text-white">AI Flashcard Generator</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="relative">
+          <button id="menuButton" class="bg-white/10 backdrop-blur-lg text-white px-4 py-2 rounded-xl font-medium hover:bg-white/20 transition duration-300 flex items-center text-sm border border-white/20">
+            <i class="fas fa-th-large mr-2"></i> Tools
+            <i class="fas fa-chevron-down ml-2 text-xs"></i>
+          </button>
+          <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-xl shadow-2xl py-2 z-50">
+            <a href="/dashboard" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-home mr-2"></i> Dashboard</a>
+            <a href="{{ url_for('AI_Chat') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-comments mr-2"></i> AI Chat</a>
+            <a href="{{ url_for('roadmap_page') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-route mr-2"></i> AI Roadmap</a>
+            <a href="{{ url_for('flashcard_page') }}" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-cubes mr-2"></i> Flashcards</a>
+            <a href="#" id="viewHistoryBtn" class="block px-4 py-3 text-white hover:bg-cyan-500/20 transition rounded-lg mx-2"><i class="fas fa-history mr-2"></i> My Flashcards</a>
+          </div>
+        </div>
+        <button id="themeToggle" class="p-3 rounded-full bg-white/10 text-white hover:bg-white/20 transition duration-150 border border-white/20">
+          <i data-feather="moon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="pt-32 pb-20 text-center px-6 relative z-10">
+    <div class="max-w-4xl mx-auto">
+      <div class="floating mb-8">
+        <div class="w-24 h-24 mx-auto bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-lg border border-white/20">
+          <i class="fas fa-brain text-4xl text-cyan-400"></i>
+        </div>
+      </div>
+      <h1 class="text-5xl sm:text-7xl font-black text-white mb-6 leading-tight">
+        <span class="gradient-text typewriter">Master</span><br>
+        <span class="text-white">With Flashcards</span>
+      </h1>
+      <p class="text-xl text-white/90 mb-8 leading-relaxed max-w-2xl mx-auto">
+        Transform any content into <strong>interactive, smart flashcards</strong> with AI-powered generation, progress tracking, and beautiful design.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 mb-12">
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-star text-yellow-400 mr-2"></i>
+          <span>AI-Powered</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-sync text-green-400 mr-2"></i>
+          <span>Interactive</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-chart-line text-purple-400 mr-2"></i>
+          <span>Progress Tracking</span>
+        </div>
+        <div class="flex items-center text-white/80">
+          <i class="fas fa-download text-cyan-400 mr-2"></i>
+          <span>Export Options</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK ACCESS SECTION - Shows when no flashcards are generated -->
+  <section id="quickAccessSection" class="max-w-6xl mx-auto px-6 mb-16">
+    <div class="glass rounded-3xl p-8 shadow-2xl">
+      <h2 class="text-3xl font-bold text-white text-center mb-8">Quick Access</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Generate New Flashcards Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-cyan-400/30 text-center" onclick="scrollToGenerator()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-cyan-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-plus text-cyan-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Create New Flashcards</h3>
+          <p class="text-white/70 text-sm mb-4">Generate flashcards from your content with AI</p>
+          <div class="text-cyan-400 text-sm font-medium">
+            Start Learning →
+          </div>
+        </div>
+        <!-- View History Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-purple-400/30 text-center" onclick="openHistoryModal()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-purple-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-history text-purple-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">My Flashcards</h3>
+          <p class="text-white/70 text-sm mb-4">Access your previously saved flashcard sets</p>
+          <div class="text-purple-400 text-sm font-medium">
+            View History →
+          </div>
+        </div>
+        <!-- Sample Flashcards Card -->
+        <div class="quick-access-card glass rounded-2xl p-6 border border-green-400/30 text-center" onclick="loadSampleFlashcards()">
+          <div class="w-16 h-16 mx-auto mb-4 bg-green-500/20 rounded-2xl flex items-center justify-center">
+            <i class="fas fa-graduation-cap text-green-400 text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Sample Flashcards</h3>
+          <p class="text-white/70 text-sm mb-4">Explore pre-made flashcards for popular topics</p>
+          <div class="text-green-400 text-sm font-medium">
+            Explore Samples →
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <div class="relative z-10">
+    <!-- FLASHCARD BUILDER -->
+    <section id="flashcardBuilder" class="max-w-6xl mx-auto px-6 mb-16">
+      <div class="glass rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-white mb-3">Create Your Flashcards</h2>
+          <p class="text-white/80">Paste your content and we'll generate interactive flashcards instantly</p>
+        </div>
+       
+        <form id="flashcardForm" class="space-y-6">
+          <!-- Content Input -->
+          <div class="space-y-2">
+            <label class="block text-white font-medium">Content to Generate Flashcards From</label>
+            <div class="relative">
+              <textarea id="inputText" rows="10" placeholder="Type or paste your study content here..."
+                class="w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:bg-white/20 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/20 transition-all duration-300 resize-none"></textarea>
+              <i class="fas fa-edit absolute right-4 top-4 text-white/60"></i>
+            </div>
+          </div>
+          
+          <!-- Advanced Options -->
+          <div class="bg-white/5 rounded-2xl p-6 border border-white/10">
+            <button type="button" id="toggleAdvanced" class="w-full flex justify-between items-center text-white font-semibold text-lg">
+              <span>Advanced Options</span>
+              <i class="fas fa-chevron-down transition-transform duration-300"></i>
+            </button>
+           
+            <div id="advancedOptions" class="hidden mt-6 space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-white/80 mb-2">Flashcard Type</label>
+                  <select id="flashcardType" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+                    <option value="qa">Q&A Flashcards</option>
+                    <option value="vocabulary">Vocabulary Terms</option>
+                    <option value="concepts">Key Concepts</option>
+                    <option value="mixed">Mixed Content</option>
+                  </select>
+                </div>
+               
+                <div>
+                  <label class="block text-white/80 mb-2">Number of Cards</label>
+                  <select id="cardCount" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition">
+                    <option value="10">10 Cards</option>
+                    <option value="15" selected>15 Cards</option>
+                    <option value="20">20 Cards</option>
+                    <option value="25">25 Cards</option>
+                  </select>
+                </div>
+              </div>
+             
+              <div>
+                <label class="block text-white/80 mb-2">Content Focus</label>
+                <input id="contentFocus" type="text" placeholder="e.g., key terms, definitions, formulas..."
+                       class="w-full px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:bg-white/20 focus:border-cyan-400 transition">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Generate Button -->
+          <button id="generateButton" type="submit"
+                  class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-2xl flex items-center justify-center shadow-2xl transform transition-all duration-300 hover:scale-[1.02] hover:shadow-3xl pulse-glow border border-cyan-400/30">
+            <i class="fas fa-magic mr-3"></i>
+            <span class="text-lg">Generate Flashcards</span>
+          </button>
+        </form>
+      </div>
+    </section>
+    
+    <!-- FLASHCARD OUTPUT -->
+    <section class="max-w-7xl mx-auto px-6 mb-20">
+      <div id="flashcardOutputContainer" class="space-y-8 stagger-animate"></div>
+     
+      <!-- Action Buttons -->
+      <div id="actionButtons" class="hidden mt-12 flex flex-wrap gap-4 justify-center stagger-animate">
+        <button id="editFlashcardsBtn" class="px-8 py-4 bg-yellow-500/90 hover:bg-yellow-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-yellow-400/30">
+          <i class="fas fa-edit mr-3"></i> Edit Flashcards
+        </button>
+        <button id="exportPdfBtn" class="px-8 py-4 bg-red-500/90 hover:bg-red-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-red-400/30">
+          <i class="fas fa-file-pdf mr-3"></i> Export as PDF
+        </button>
+        <button id="exportCsvBtn" class="px-8 py-4 bg-green-500/90 hover:bg-green-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-green-400/30">
+          <i class="fas fa-file-csv mr-3"></i> Export as CSV
+        </button>
+        <button id="shareFlashcardsBtn" class="px-8 py-4 bg-purple-500/90 hover:bg-purple-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-purple-400/30">
+          <i class="fas fa-share-alt mr-3"></i> Share Flashcards
+        </button>
+        <button id="saveFlashcardsBtn" class="px-8 py-4 bg-indigo-500/90 hover:bg-indigo-600 text-white font-semibold rounded-2xl flex items-center transition-all duration-300 hover:scale-105 shadow-lg border border-indigo-400/30">
+          <i class="fas fa-save mr-3"></i> Save to History
+        </button>
+      </div>
+    </section>
+    
+    <!-- PROGRESS DASHBOARD -->
+    <section id="progressDashboard" class="max-w-7xl mx-auto px-6 mb-20 hidden">
+      <h2 class="text-3xl font-bold text-white text-center mb-8 gradient-text">Learning Progress Dashboard</h2>
+     
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Progress Overview -->
+        <div class="glass rounded-2xl p-6 border border-cyan-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-chart-line text-cyan-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Progress Overview</h3>
+          </div>
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="text-white/80">Mastery Rate</span>
+              <span class="text-cyan-400 font-bold" id="masteryRate">0%</span>
+            </div>
+            <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500"
+                   id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-sm text-white/60">
+              <span>Cards Mastered: <span id="cardsMastered">0</span></span>
+              <span>Total Cards: <span id="totalCardsDisplay">0</span></span>
+            </div>
+          </div>
+        </div>
+        <!-- Study Stats -->
+        <div class="glass rounded-2xl p-6 border border-green-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-clock text-green-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Study Stats</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span class="text-white/80">Study Sessions</span>
+              <span class="text-green-400 font-bold" id="studySessions">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-white/80">Total Study Time</span>
+              <span class="text-yellow-400 font-bold" id="totalStudyTime">0 min</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-white/80">Avg. Session</span>
+              <span class="text-white font-bold" id="avgSessionTime">0 min</span>
+            </div>
+          </div>
+        </div>
+        <!-- Achievements -->
+        <div class="glass rounded-2xl p-6 border border-purple-400/30">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-trophy text-purple-400 text-2xl mr-3"></i>
+            <h3 class="font-bold text-white text-xl">Achievements</h3>
+          </div>
+          <div class="space-y-2" id="achievementsList">
+            <div class="flex items-center text-white/70">
+              <i class="fas fa-lock mr-2"></i>
+              <span>Master 5 cards to unlock</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Card Mastery Progress -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+        <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+          <i class="fas fa-brain text-blue-400 mr-3"></i>
+          Card Mastery Progress
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-3" id="cardProgressGrid">
+          <!-- Cards will be dynamically added here -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Edit Flashcards Modal -->
+  <div id="editModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">Edit Your Flashcards</h3>
+        <button onclick="closeEditModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div id="editContent" class="p-6 space-y-6"></div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeEditModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="saveEditedFlashcards()" class="px-6 py-2 bg-cyan-500/90 hover:bg-cyan-600 text-white rounded-xl">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Save Flashcards Modal -->
+  <div id="saveModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-md mx-4">
+      <div class="p-6 border-b border-white/10">
+        <h3 class="text-2xl font-bold text-white">Save Flashcards to History</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-white/80">Would you like to save this flashcard set to your history for future reference?</p>
+        <div class="flex items-center space-x-3 p-3 bg-yellow-500/20 rounded-xl">
+          <i class="fas fa-info-circle text-yellow-400"></i>
+          <span class="text-white/80 text-sm">Your flashcard progress will be saved and you can access it anytime.</span>
+        </div>
+      </div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeSaveModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="confirmSaveFlashcards()" class="px-6 py-2 bg-green-500/90 hover:bg-green-600 text-white rounded-xl">Save to History</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- History Modal -->
+  <div id="historyModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">My Flashcard History</h3>
+        <button onclick="closeHistoryModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div id="historyContent" class="p-6 space-y-4">
+        <div class="text-center py-8 text-white/60" id="emptyHistoryMessage">
+          <i class="fas fa-history text-4xl mb-4"></i>
+          <p class="text-xl mb-4">No flashcards saved yet</p>
+          <p class="text-white/70 mb-6">Generate your first flashcard set to get started!</p>
+          <button onclick="closeHistoryModal(); scrollToGenerator();" class="px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition">
+            Create First Flashcards
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Rename Modal -->
+  <div id="renameModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-md mx-4">
+      <div class="p-6 border-b border-white/10">
+        <h3 class="text-2xl font-bold text-white">Rename Flashcard Set</h3>
+      </div>
+      <div class="p-6">
+        <input type="text" id="renameInput" class="rename-input" placeholder="Enter new name..." maxlength="50">
+        <p class="text-white/60 text-sm mt-2">Maximum 50 characters</p>
+      </div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeRenameModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="confirmRename()" class="px-6 py-2 bg-cyan-500/90 hover:bg-cyan-600 text-white rounded-xl">Rename</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-md mx-4">
+      <div class="p-6 border-b border-white/10">
+        <h3 class="text-2xl font-bold text-white">Delete Flashcard Set</h3>
+      </div>
+      <div class="p-6">
+        <div class="flex items-center space-x-3 p-4 bg-red-500/20 rounded-xl mb-4">
+          <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+          <span class="text-white">Are you sure you want to delete this flashcard set?</span>
+        </div>
+        <p class="text-white/80">This action cannot be undone. All progress and data will be permanently removed.</p>
+      </div>
+      <div class="p-6 border-t border-white/10 flex justify-end space-x-4">
+        <button onclick="closeDeleteModal()" class="px-6 py-2 bg-gray-500/80 hover:bg-gray-600 text-white rounded-xl">Cancel</button>
+        <button onclick="confirmDelete()" class="px-6 py-2 bg-red-500/90 hover:bg-red-600 text-white rounded-xl">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Sample Flashcards Modal -->
+  <div id="sampleModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl shadow-2xl w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+      <div class="p-6 border-b border-white/10 flex justify-between items-center">
+        <h3 class="text-2xl font-bold text-white">Sample Flashcards</h3>
+        <button onclick="closeSampleModal()" class="text-white hover:text-gray-300 text-2xl">&times;</button>
+      </div>
+      <div class="p-6">
+        <p class="text-white/80 mb-6">Explore these sample flashcard sets to see how the generator works:</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Web Development')">
+            <h4 class="text-xl font-bold text-white mb-2">Web Development</h4>
+            <p class="text-white/70 text-sm mb-3">HTML, CSS, JavaScript concepts</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>15 cards • Intermediate</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Data Science')">
+            <h4 class="text-xl font-bold text-white mb-2">Data Science</h4>
+            <p class="text-white/70 text-sm mb-3">Statistics, ML, Python concepts</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>20 cards • Advanced</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('Biology')">
+            <h4 class="text-xl font-bold text-white mb-2">Biology</h4>
+            <p class="text-white/70 text-sm mb-3">Cell biology, genetics, ecology</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>18 cards • Beginner</span>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition cursor-pointer" onclick="loadSample('History')">
+            <h4 class="text-xl font-bold text-white mb-2">History</h4>
+            <p class="text-white/70 text-sm mb-3">World history, key events, figures</p>
+            <div class="flex items-center text-cyan-400 text-sm">
+              <span>12 cards • Intermediate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+    <div class="glass rounded-3xl p-8 text-center max-w-md">
+      <div class="w-16 h-16 mx-auto mb-4 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+      <h3 class="text-xl font-bold text-white mb-2">Generating Smart Flashcards</h3>
+      <p class="text-white/70 mb-4">Analyzing content and creating cards<span class="loading-dots"></span></p>
+      <div class="flex justify-center space-x-2">
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce"></div>
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize libraries
+    feather.replace();
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 80 },
+        color: { value: "#00f2fe" },
+        shape: { type: "circle" },
+        opacity: { value: 0.4 },
+        size: { value: 2 },
+        line_linked: { enable: true, color: "#667eea" },
+        move: { speed: 0.5 }
+      },
+      interactivity: {
+        events: { onhover: { enable: true, mode: "repulse" } }
+      }
+    });
+    
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const icon = themeToggle.querySelector('i');
+      icon.setAttribute('data-feather', document.documentElement.classList.contains('dark') ? 'sun' : 'moon');
+      feather.replace();
+    });
+    
+    // Dropdown menu - Enhanced visibility
+    document.getElementById('menuButton').addEventListener('click', () => {
+      const dropdown = document.getElementById('dropdownMenu');
+      dropdown.classList.toggle('hidden');
+      if (!dropdown.classList.contains('hidden')) {
+        dropdown.style.background = 'rgba(15, 12, 41, 0.95)';
+      }
+    });
+    
+    // Advanced options toggle
+    document.getElementById('toggleAdvanced').addEventListener('click', function() {
+      const adv = document.getElementById('advancedOptions');
+      const icon = this.querySelector('i');
+      adv.classList.toggle('hidden');
+      icon.classList.toggle('fa-chevron-down');
+      icon.classList.toggle('fa-chevron-up');
+    });
+    
+    // Elements
+    const elements = {
+      inputText: document.getElementById('inputText'),
+      flashcardType: document.getElementById('flashcardType'),
+      cardCount: document.getElementById('cardCount'),
+      contentFocus: document.getElementById('contentFocus'),
+      generateButton: document.getElementById('generateButton'),
+      flashcardOutputContainer: document.getElementById('flashcardOutputContainer'),
+      actionButtons: document.getElementById('actionButtons'),
+      editModal: document.getElementById('editModal'),
+      saveModal: document.getElementById('saveModal'),
+      historyModal: document.getElementById('historyModal'),
+      renameModal: document.getElementById('renameModal'),
+      deleteModal: document.getElementById('deleteModal'),
+      sampleModal: document.getElementById('sampleModal'),
+      editContent: document.getElementById('editContent'),
+      historyContent: document.getElementById('historyContent'),
+      renameInput: document.getElementById('renameInput'),
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      progressDashboard: document.getElementById('progressDashboard'),
+      viewHistoryBtn: document.getElementById('viewHistoryBtn'),
+      saveFlashcardsBtn: document.getElementById('saveFlashcardsBtn'),
+      quickAccessSection: document.getElementById('quickAccessSection'),
+      flashcardBuilder: document.getElementById('flashcardBuilder')
+    };
+    
+    let currentFlashcardsData = null;
+    let masteredCards = new Set();
+    let totalCards = 0;
+    let studySessions = 0;
+    let totalStudyTime = 0;
+    let currentFlashcardSetId = null;
+    
+    // Variables for rename/delete operations
+    let renameCardSetId = null;
+    let deleteCardSetId = null;
+    
+    // Navigation functions
+    function scrollToGenerator() {
+      elements.flashcardBuilder.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function loadSampleFlashcards() {
+      document.getElementById('sampleModal').classList.remove('hidden');
+    }
+    
+    function closeSampleModal() {
+      document.getElementById('sampleModal').classList.add('hidden');
+    }
+    
+    function loadSample(topic) {
+      let sampleContent = '';
+      
+      if (topic === 'Web Development') {
+        sampleContent = `HTML stands for HyperText Markup Language. It is the standard markup language for documents designed to be displayed in a web browser.
+        
+        CSS stands for Cascading Style Sheets. It is used to style and layout web pages.
+        
+        JavaScript is a programming language that enables interactive web pages.`;
+      } else if (topic === 'Data Science') {
+        sampleContent = `Machine learning is a subset of artificial intelligence that enables computers to learn without being explicitly programmed.
+        
+        Pandas is a Python library used for data manipulation and analysis.
+        
+        NumPy is a library for the Python programming language, adding support for large, multi-dimensional arrays and matrices.`;
+      } else if (topic === 'Biology') {
+        sampleContent = `DNA stands for Deoxyribonucleic Acid. It carries genetic instructions for the development, functioning, growth and reproduction of all known organisms.
+        
+        RNA stands for Ribonucleic Acid. It is essential in various biological roles in coding, decoding, regulation and expression of genes.
+        
+        Photosynthesis is the process used by plants to convert light energy into chemical energy that can later be released to fuel the organisms' activities.`;
+      } else if (topic === 'History') {
+        sampleContent = `The Renaissance was a period in European history marking the transition from the Middle Ages to Modernity.
+        
+        The Industrial Revolution was the transition to new manufacturing processes in Europe and the United States.
+        
+        World War I was a global war originating in Europe that lasted from 28 July 1914 to 11 November 1918.`;
+      }
+      
+      elements.inputText.value = sampleContent;
+      closeSampleModal();
+      scrollToGenerator();
+      showNotification(`Sample loaded: ${topic}. Click "Generate Flashcards" to create them!`, 'info');
+    }
+    
+    // Progress persistence
+    function loadProgress() {
+      const setKey = elements.inputText.value.substring(0, 20).toLowerCase().replace(/\s+/g, '_');
+      const saved = localStorage.getItem(`flashcard_progress_${setKey}`);
+      if (saved) {
+        const progress = JSON.parse(saved);
+        masteredCards = new Set(progress.masteredCards || []);
+        studySessions = progress.studySessions || 0;
+        totalStudyTime = progress.totalStudyTime || 0;
+      }
+    }
+    
+    function saveProgress() {
+      const setKey = elements.inputText.value.substring(0, 20).toLowerCase().replace(/\s+/g, '_');
+      localStorage.setItem(`flashcard_progress_${setKey}`, JSON.stringify({
+        masteredCards: [...masteredCards],
+        studySessions: studySessions,
+        totalStudyTime: totalStudyTime
+      }));
+    }
+    
+    // Enhanced Flashcard History Management
+    async function saveFlashcardsToHistory() {
+      if (!currentFlashcardsData) return;
+     
+      try {
+        const flashcardHistory = JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+        const flashcardSet = {
+          id: Date.now(),
+          title: `Flashcards: ${elements.inputText.value.substring(0, 30)}...`,
+          content: elements.inputText.value,
+          flashcards: currentFlashcardsData.flashcards,
+          masteredCards: [...masteredCards],
+          studySessions: studySessions,
+          totalStudyTime: totalStudyTime,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+       
+        const existingIndex = flashcardHistory.findIndex(f => f.content === flashcardSet.content);
+        if (existingIndex !== -1) {
+          flashcardHistory[existingIndex] = flashcardSet;
+        } else {
+          flashcardHistory.unshift(flashcardSet);
+        }
+       
+        if (flashcardHistory.length > 50) {
+          flashcardHistory.pop();
+        }
+       
+        localStorage.setItem('flashcardHistory', JSON.stringify(flashcardHistory));
+        showNotification('Flashcards saved to history! 📚', 'success');
+       
+      } catch (error) {
+        console.error('Save flashcards error:', error);
+        showNotification('Failed to save flashcards to history.', 'error');
+      }
+    }
+    
+    async function loadFlashcardHistory() {
+      return JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+    }
+    
+    async function displayFlashcardHistory() {
+      const history = await loadFlashcardHistory();
+      const historyContent = document.getElementById('historyContent');
+      const emptyMessage = document.getElementById('emptyHistoryMessage');
+     
+      if (history.length === 0) {
+        emptyMessage.classList.remove('hidden');
+        historyContent.innerHTML = '';
+        return;
+      }
+     
+      emptyMessage.classList.add('hidden');
+     
+      historyContent.innerHTML = history.map(flashcardSet => `
+        <div class="glass rounded-2xl p-6 border border-white/10 hover:border-cyan-400/30 transition history-item">
+          <div class="flex justify-between items-start mb-3">
+            <h4 class="text-xl font-bold text-white" data-set-id="${flashcardSet.id}">${flashcardSet.title}</h4>
+            <div class="history-actions flex space-x-2">
+              <button onclick="openRenameModal(${flashcardSet.id}, '${flashcardSet.title.replace(/'/g, "\\'")}')" 
+                      class="p-2 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/20 rounded-lg transition" title="Rename">
+                <i class="fas fa-pencil-alt text-sm"></i>
+              </button>
+              <button onclick="openDeleteModal(${flashcardSet.id})" 
+                      class="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded-lg transition" title="Delete">
+                <i class="fas fa-trash text-sm"></i>
+              </button>
+              <button onclick="loadFlashcardsFromHistory(${flashcardSet.id})" 
+                      class="p-2 text-green-400 hover:text-green-300 hover:bg-green-500/20 rounded-lg transition" title="Load">
+                <i class="fas fa-external-link-alt text-sm"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs">${flashcardSet.flashcards.length} cards</span>
+            <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">${flashcardSet.masteredCards.length} mastered</span>
+            <span class="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-xs">${new Date(flashcardSet.createdAt).toLocaleDateString()}</span>
+          </div>
+          <div class="flex justify-between items-center text-sm text-white/60">
+            <span>Study Sessions: ${flashcardSet.studySessions || 0}</span>
+            <span>${Math.round(((flashcardSet.masteredCards.length) / flashcardSet.flashcards.length) * 100)}% mastery</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    async function loadFlashcardsFromHistory(flashcardSetId) {
+      const history = JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+      const flashcardSet = history.find(f => f.id == flashcardSetId);
+     
+      if (flashcardSet) {
+        loadFlashcardsData(flashcardSet, flashcardSetId);
+        closeHistoryModal();
+        showNotification('Flashcards loaded from history! 🔄', 'success');
+      }
+    }
+    
+    function loadFlashcardsData(flashcardSet, flashcardSetId = null) {
+      elements.inputText.value = flashcardSet.content;
+     
+      currentFlashcardsData = { flashcards: flashcardSet.flashcards };
+      masteredCards = new Set(flashcardSet.masteredCards || []);
+      totalCards = flashcardSet.flashcards.length;
+      studySessions = flashcardSet.studySessions || 0;
+      totalStudyTime = flashcardSet.totalStudyTime || 0;
+      currentFlashcardSetId = flashcardSetId;
+     
+      displayFlashcards(currentFlashcardsData.flashcards);
+      elements.progressDashboard.classList.remove('hidden');
+      elements.actionButtons.classList.remove('hidden');
+      updateProgressDashboard();
+     
+      // Hide quick access section when flashcards are loaded
+      elements.quickAccessSection.classList.add('hidden');
+    }
+    
+    // Rename functionality
+    function openRenameModal(flashcardSetId, currentTitle) {
+      renameCardSetId = flashcardSetId;
+      elements.renameInput.value = currentTitle;
+      elements.renameInput.focus();
+      elements.renameModal.classList.remove('hidden');
+    }
+    
+    function closeRenameModal() {
+      renameCardSetId = null;
+      elements.renameInput.value = '';
+      elements.renameModal.classList.add('hidden');
+    }
+    
+    function confirmRename() {
+      const newTitle = elements.renameInput.value.trim();
+      if (!newTitle) {
+        showNotification('Please enter a name for your flashcard set.', 'error');
+        return;
+      }
+      
+      if (newTitle.length > 50) {
+        showNotification('Name must be less than 50 characters.', 'error');
+        return;
+      }
+      
+      const history = JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+      const flashcardSetIndex = history.findIndex(f => f.id == renameCardSetId);
+      
+      if (flashcardSetIndex !== -1) {
+        history[flashcardSetIndex].title = newTitle;
+        history[flashcardSetIndex].updatedAt = new Date().toISOString();
+        localStorage.setItem('flashcardHistory', JSON.stringify(history));
+        
+        showNotification('Flashcard set renamed successfully! ✏️', 'success');
+        displayFlashcardHistory(); // Refresh the history display
+        
+        // If the currently loaded set is the renamed one, update the current title
+        if (currentFlashcardSetId == renameCardSetId) {
+          // Update the title in the UI if needed
+        }
+      }
+      
+      closeRenameModal();
+    }
+    
+    // Delete functionality
+    function openDeleteModal(flashcardSetId) {
+      deleteCardSetId = flashcardSetId;
+      elements.deleteModal.classList.remove('hidden');
+    }
+    
+    function closeDeleteModal() {
+      deleteCardSetId = null;
+      elements.deleteModal.classList.add('hidden');
+    }
+    
+    function confirmDelete() {
+      const history = JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+      const flashcardSetIndex = history.findIndex(f => f.id == deleteCardSetId);
+      
+      if (flashcardSetIndex !== -1) {
+        // Remove from history
+        history.splice(flashcardSetIndex, 1);
+        localStorage.setItem('flashcardHistory', JSON.stringify(history));
+        
+        // If the currently loaded set is the deleted one, reset the interface
+        if (currentFlashcardSetId == deleteCardSetId) {
+          currentFlashcardsData = null;
+          currentFlashcardSetId = null;
+          elements.flashcardOutputContainer.innerHTML = '';
+          elements.progressDashboard.classList.add('hidden');
+          elements.actionButtons.classList.add('hidden');
+          elements.quickAccessSection.classList.remove('hidden');
+        }
+        
+        showNotification('Flashcard set deleted successfully! 🗑️', 'success');
+        displayFlashcardHistory(); // Refresh the history display
+      }
+      
+      closeDeleteModal();
+    }
+    
+    function openSaveModal() {
+      if (!currentFlashcardsData) {
+        showNotification('No flashcards to save!', 'error');
+        return;
+      }
+      document.getElementById('saveModal').classList.remove('hidden');
+    }
+    
+    function closeSaveModal() {
+      document.getElementById('saveModal').classList.add('hidden');
+    }
+    
+    function confirmSaveFlashcards() {
+      saveFlashcardsToHistory();
+      closeSaveModal();
+    }
+    
+    function openHistoryModal() {
+      displayFlashcardHistory();
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+    
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+    
+    // Confetti celebration
+    function celebrateCompletion() {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#00f2fe', '#667eea', '#4fc3f7', '#ffffff']
+      });
+    }
+    
+    // Progress Dashboard Functions
+    function updateProgressDashboard() {
+      const progress = totalCards > 0 ? masteredCards.size / totalCards : 0;
+      const masteryRate = Math.round(progress * 100);
+     
+      // Update progress overview
+      document.getElementById('masteryRate').textContent = `${masteryRate}%`;
+      document.getElementById('progressBar').style.width = `${masteryRate}%`;
+      document.getElementById('cardsMastered').textContent = masteredCards.size;
+      document.getElementById('totalCardsDisplay').textContent = totalCards;
+     
+      // Update study stats
+      document.getElementById('studySessions').textContent = studySessions;
+      document.getElementById('totalStudyTime').textContent = `${totalStudyTime} min`;
+      document.getElementById('avgSessionTime').textContent = studySessions > 0 ? 
+        `${Math.round(totalStudyTime / studySessions)} min` : '0 min';
+     
+      // Update achievements
+      updateAchievements();
+     
+      // Update card progress grid
+      updateCardProgressGrid();
+    }
+    
+    function updateAchievements() {
+      const achievements = [];
+     
+      if (masteredCards.size >= 5) {
+        achievements.push({ icon: 'fa-star', text: '5 Cards Mastered!', color: 'text-yellow-400' });
+      }
+      if (masteredCards.size >= Math.floor(totalCards * 0.5)) {
+        achievements.push({ icon: 'fa-bolt', text: '50% Mastery', color: 'text-orange-400' });
+      }
+      if (masteredCards.size >= Math.floor(totalCards * 0.75)) {
+        achievements.push({ icon: 'fa-flag', text: '75% Mastery', color: 'text-green-400' });
+      }
+      if (masteredCards.size === totalCards && totalCards > 0) {
+        achievements.push({ icon: 'fa-trophy', text: 'Complete Mastery!', color: 'text-yellow-400' });
+      }
+      if (studySessions >= 5) {
+        achievements.push({ icon: 'fa-calendar-check', text: '5 Study Sessions', color: 'text-purple-400' });
+      }
+     
+      const achievementsList = document.getElementById('achievementsList');
+      if (achievements.length > 0) {
+        achievementsList.innerHTML = achievements.map(ach => `
+          <div class="flex items-center text-white">
+            <i class="fas ${ach.icon} ${ach.color} mr-2"></i>
+            <span>${ach.text}</span>
+          </div>
+        `).join('');
+      } else {
+        achievementsList.innerHTML = `
+          <div class="flex items-center text-white/70">
+            <i class="fas fa-lock mr-2"></i>
+            <span>Master 5 cards to unlock achievements</span>
+          </div>
+        `;
+      }
+    }
+    
+    function updateCardProgressGrid() {
+      const grid = document.getElementById('cardProgressGrid');
+      grid.innerHTML = '';
+     
+      for (let i = 0; i < totalCards; i++) {
+        const isMastered = masteredCards.has(i);
+        const cardElement = document.createElement('div');
+        cardElement.className = `text-center p-3 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
+          isMastered
+            ? 'bg-green-500/20 border-green-400 text-green-400 hover:bg-green-500/30'
+            : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
+        }`;
+        cardElement.innerHTML = `
+          <div class="text-lg font-bold mb-1">${i + 1}</div>
+          <div class="text-xs">Card ${i + 1}</div>
+          ${isMastered ? '<i class="fas fa-check mt-1 text-sm"></i>' : ''}
+        `;
+        cardElement.addEventListener('click', () => toggleCardMastery(i));
+        grid.appendChild(cardElement);
+      }
+    }
+    
+    // Enhanced Progress Saving
+    function toggleCardMastery(cardIndex) {
+      masteredCards.has(cardIndex) ? masteredCards.delete(cardIndex) : masteredCards.add(cardIndex);
+      studySessions++;
+      totalStudyTime += 5; // Assume 5 minutes per session
+      saveProgress();
+     
+      // Update localStorage history as backup
+      const flashcardHistory = JSON.parse(localStorage.getItem('flashcardHistory') || '[]');
+      const currentContent = elements.inputText.value.substring(0, 30);
+      const flashcardIndex = flashcardHistory.findIndex(f => f.title.includes(currentContent));
+     
+      if (flashcardIndex !== -1) {
+        flashcardHistory[flashcardIndex].masteredCards = [...masteredCards];
+        flashcardHistory[flashcardIndex].studySessions = studySessions;
+        flashcardHistory[flashcardIndex].totalStudyTime = totalStudyTime;
+        flashcardHistory[flashcardIndex].updatedAt = new Date().toISOString();
+        localStorage.setItem('flashcardHistory', JSON.stringify(flashcardHistory));
+      }
+     
+      displayFlashcards(currentFlashcardsData.flashcards);
+      updateProgressDashboard();
+      showNotification(`Card ${cardIndex + 1} ${masteredCards.has(cardIndex) ? 'mastered' : 'unmastered'}!`, 'success');
+     
+      // Celebrate if all cards are mastered
+      if (masteredCards.size === totalCards && totalCards > 0) {
+        celebrateCompletion();
+        showNotification('🎉 CONGRATULATIONS! You have mastered all flashcards! 🎉', 'success');
+      }
+    }
+    
+    // Enhanced Flashcard Generation
+    document.getElementById('flashcardForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const inputText = elements.inputText.value.trim();
+      const flashcardType = elements.flashcardType.value;
+      const cardCount = elements.cardCount.value;
+      const contentFocus = elements.contentFocus.value;
+      
+      if (!inputText) {
+        showNotification('Please enter some content to generate flashcards.', 'error');
+        return;
+      }
+      
+      // Show loading overlay
+      elements.loadingOverlay.classList.remove('hidden');
+      elements.generateButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i><span>Generating Smart Flashcards...</span>';
+      elements.generateButton.disabled = true;
+      
+      try {
+        const response = await fetch('/generate_flashcards', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            text: inputText,
+            type: flashcardType,
+            count: cardCount,
+            focus: contentFocus
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.flashcards) {
+          currentFlashcardsData = data;
+          currentFlashcardSetId = null; // Reset ID for new flashcard set
+          loadProgress();
+          
+          displayFlashcards(data.flashcards);
+          elements.progressDashboard.classList.remove('hidden');
+          elements.actionButtons.classList.remove('hidden');
+          updateProgressDashboard();
+          showNotification('🚀 Smart flashcards generated successfully!', 'success');
+         
+          // Hide quick access section when flashcards are generated
+          elements.quickAccessSection.classList.add('hidden');
+        } else {
+          throw new Error(data.error || 'Generation failed');
+        }
+      } catch (error) {
+        console.error('Flashcard generation error:', error);
+        elements.flashcardOutputContainer.innerHTML = `
+          <div class="text-center py-16 glass rounded-3xl">
+            <i class="fas fa-exclamation-triangle text-6xl text-red-400 mb-6"></i>
+            <h3 class="text-2xl font-bold text-white mb-4">Generation Failed</h3>
+            <p class="text-white/80">${error.message}</p>
+            <button onclick="document.getElementById('flashcardForm').requestSubmit()" class="mt-6 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl transition">
+              Try Again
+            </button>
+          </div>
+        `;
+      } finally {
+        elements.generateButton.innerHTML = '<i class="fas fa-magic mr-3"></i><span class="text-lg">Generate Flashcards</span>';
+        elements.generateButton.disabled = false;
+        elements.loadingOverlay.classList.add('hidden');
+      }
+    });
+    
+    function displayFlashcards(flashcards) {
+      totalCards = flashcards.length;
+      let html = `
+        <div class="glass rounded-3xl p-8 shadow-2xl mb-8">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+            <div class="flex-1">
+              <h2 class="text-4xl font-black text-white mb-2">Your Flashcards</h2>
+              <p class="text-white/80 text-lg">${totalCards} interactive cards • Click to flip</p>
+            </div>
+            <div class="flex items-center space-x-6 mt-4 lg:mt-0">
+              <div class="text-center">
+                <div class="text-2xl font-bold text-green-400">${masteredCards.size}</div>
+                <div class="text-white/60 text-sm">Cards Mastered</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-white">${totalCards}</div>
+                <div class="text-white/60 text-sm">Total Cards</div>
+              </div>
+              <div class="w-32">
+                <div class="flex justify-between text-white/60 text-sm mb-1">
+                  <span>Mastery</span>
+                  <span>${Math.round((masteredCards.size / totalCards) * 100)}%</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500 pulse-glow"
+                       style="width: ${(masteredCards.size / totalCards) * 100}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Flashcard Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      `;
+      
+      flashcards.forEach((card, index) => {
+        const isMastered = masteredCards.has(index);
+        html += `
+          <div class="flip-card fade-in ${isMastered ? 'opacity-75 scale-95' : ''}">
+            <div class="flip-card-inner">
+              <div class="flip-card-front text-center ${isMastered ? 'border-green-400 ring-2 ring-green-400/20' : ''}">
+                <div class="flex justify-between items-start mb-2 absolute top-3 left-3 right-3">
+                  <span class="text-xs text-gray-500 dark:text-gray-400">${index + 1}/${totalCards}</span>
+                  <button class="p-1 ${isMastered ? 'text-green-400' : 'text-gray-400 hover:text-green-400'} transition complete-card" data-card="${index}">
+                    <i class="fas ${isMastered ? 'fa-check-circle' : 'fa-check'} text-sm"></i>
+                  </button>
+                </div>
+                <p class="font-semibold text-indigo-600 dark:text-white text-lg mt-6">
+                  <i class="fas fa-question-circle mr-2 text-indigo-400"></i>
+                  ${card.question}
+                </p>
+                <div class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+                  <i class="fas fa-hand-pointer mr-1"></i> Click to flip
+                </div>
+              </div>
+              <div class="flip-card-back text-center">
+                <p class="text-gray-800 dark:text-white text-base">
+                  <span class="font-semibold text-indigo-600 dark:text-cyan-400">Answer:</span> ${card.answer}
+                </p>
+                <div class="mt-4 text-xs text-gray-600 dark:text-gray-300">
+                  <i class="fas fa-hand-pointer mr-1"></i> Click to flip back
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += `</div></div>`;
+      elements.flashcardOutputContainer.innerHTML = html;
+      
+      // Event listeners for card flipping
+      document.querySelectorAll('.flip-card').forEach(card => {
+        card.addEventListener('click', function() {
+          this.querySelector('.flip-card-inner').classList.toggle('rotate-y-180');
+        });
+      });
+      
+      // Event listeners for mastery toggling
+      document.querySelectorAll('.complete-card').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation(); // Prevent card flip when clicking mastery button
+          const cardIndex = parseInt(this.dataset.card);
+          toggleCardMastery(cardIndex);
+        });
+      });
+      
+      // Action buttons
+      document.getElementById('editFlashcardsBtn').addEventListener('click', openEditModal);
+      document.getElementById('exportPdfBtn').addEventListener('click', exportAsPdf);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportAsCsv);
+      document.getElementById('shareFlashcardsBtn').addEventListener('click', shareFlashcards);
+      document.getElementById('saveFlashcardsBtn').addEventListener('click', openSaveModal);
+      document.getElementById('viewHistoryBtn').addEventListener('click', openHistoryModal);
+      
+      updateProgressDashboard();
+    }
+    
+    function openEditModal() {
+      const flashcards = currentFlashcardsData.flashcards;
+     
+      elements.editContent.innerHTML = `
+        <div class="space-y-6">
+          <h4 class="text-xl font-bold text-white mb-4">Edit Your Flashcards</h4>
+          <div id="flashcardEditList" class="space-y-4">
+            ${flashcards.map((card, index) => `
+              <div class="glass p-4 rounded-xl border border-white/10">
+                <div class="flex justify-between items-center mb-2">
+                  <h5 class="font-semibold text-white">Card ${index + 1}</h5>
+                  <button class="text-red-400 hover:text-red-300" onclick="deleteCard(${index})">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-white/80 mb-1 text-sm">Question</label>
+                    <input type="text" value="${card.question}" data-index="${index}" data-field="question" 
+                           class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-white/80 mb-1 text-sm">Answer</label>
+                    <input type="text" value="${card.answer}" data-index="${index}" data-field="answer" 
+                           class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:bg-white/20 focus:border-cyan-400 transition text-sm">
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex justify-between">
+            <button onclick="addNewCard()" class="px-4 py-2 bg-green-500/90 hover:bg-green-600 text-white rounded-xl">
+              <i class="fas fa-plus mr-2"></i> Add New Card
+            </button>
+          </div>
+        </div>
+      `;
+     
+      // Add event listeners for live editing
+      document.querySelectorAll('#flashcardEditList input').forEach(input => {
+        input.addEventListener('input', function() {
+          const index = parseInt(this.dataset.index);
+          const field = this.dataset.field;
+          currentFlashcardsData.flashcards[index][field] = this.value;
+        });
+      });
+     
+      elements.editModal.classList.remove('hidden');
+    }
+    
+    function closeEditModal() {
+      elements.editModal.classList.add('hidden');
+    }
+    
+    function saveEditedFlashcards() {
+      // In a real implementation, this would update the flashcards data
+      // and potentially regenerate parts of it
+      showNotification('Flashcards updated successfully!', 'success');
+      displayFlashcards(currentFlashcardsData.flashcards);
+      closeEditModal();
+    }
+    
+    function addNewCard() {
+      currentFlashcardsData.flashcards.push({
+        question: 'New Question',
+        answer: 'New Answer'
+      });
+      openEditModal(); // Refresh the modal with the new card
+    }
+    
+    function deleteCard(index) {
+      if (confirm('Are you sure you want to delete this card?')) {
+        currentFlashcardsData.flashcards.splice(index, 1);
+        masteredCards.delete(index);
+        // Update mastered cards indices after deletion
+        const newMastered = new Set();
+        masteredCards.forEach(i => {
+          if (i > index) newMastered.add(i-1);
+          else if (i < index) newMastered.add(i);
+        });
+        masteredCards = newMastered;
+        openEditModal(); // Refresh the modal
+      }
+    }
+    
+    // Enhanced PDF Export Function
+    async function exportAsPdf() {
+      if (!currentFlashcardsData) {
+        showNotification('No flashcards to export!', 'error');
+        return;
+      }
+
+      // Show loading state
+      const exportBtn = document.getElementById('exportPdfBtn');
+      const originalText = exportBtn.innerHTML;
+      exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i> Exporting...';
+      exportBtn.disabled = true;
+
+      try {
+        // Create a temporary container for PDF generation
+        const pdfContainer = document.createElement('div');
+        pdfContainer.id = 'pdf-export-container';
+        pdfContainer.className = 'pdf-export-container';
+        pdfContainer.style.cssText = `
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 794px; /* A4 width in pixels at 96dpi */
+          min-height: 1123px; /* A4 height */
+          background: white !important;
+          color: black !important;
+          padding: 40px;
+          font-family: 'Inter', sans-serif;
+          box-sizing: border-box;
+          line-height: 1.6;
+          font-size: 12px;
+          z-index: 10000;
+          opacity: 0;
+          pointer-events: none;
+        `;
+
+        // Create PDF content
+        const flashcards = currentFlashcardsData.flashcards;
+        let pdfContent = `
+          <div style="text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e5e7eb;">
+            <h1 style="font-size: 28px; font-weight: bold; color: #1e40af; margin-bottom: 10px;">Flashcard Set</h1>
+            <p style="font-size: 14px; color: #6b7280; margin-bottom: 5px;">${flashcards.length} Cards • Generated on ${new Date().toLocaleDateString()}</p>
+            <p style="font-size: 12px; color: #9ca3af;">DocuBot AI Flashcard Generator</p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        `;
+        
+        flashcards.forEach((card, index) => {
+          pdfContent += `
+            <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin-bottom: 15px; page-break-inside: avoid;">
+              <div style="font-weight: bold; color: #1e40af; margin-bottom: 8px;">Card ${index + 1}</div>
+              <div style="margin-bottom: 10px;">
+                <strong>Q:</strong> ${card.question}
+              </div>
+              <div>
+                <strong>A:</strong> ${card.answer}
+              </div>
+            </div>
+          `;
+        });
+        
+        pdfContent += `</div>`;
+        pdfContainer.innerHTML = pdfContent;
+        document.body.appendChild(pdfContainer);
+
+        // Use html2canvas with better configuration
+        const canvas = await html2canvas(pdfContainer, {
+          scale: 2, // Higher scale for better quality
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          width: pdfContainer.scrollWidth,
+          height: pdfContainer.scrollHeight,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        
+        // Initialize PDF
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 10; // mm margins
+
+        // Calculate image dimensions to fit page
+        const imgWidth = pageWidth - (2 * margin);
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let position = margin;
+        let heightLeft = imgHeight;
+
+        // Add first page
+        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+        heightLeft -= (pageHeight - (2 * margin));
+
+        // Add additional pages if content is too long
+        while (heightLeft > 0) {
+          position = -heightLeft + margin;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+          heightLeft -= (pageHeight - (2 * margin));
+        }
+
+        // Clean up
+        document.body.removeChild(pdfContainer);
+
+        // Save the PDF
+        const fileName = `Flashcards_${new Date().getTime()}.pdf`;
+        pdf.save(fileName);
+
+        showNotification('PDF exported successfully! 📄', 'success');
+
+      } catch (error) {
+        console.error('PDF export error:', error);
+        showNotification('PDF export failed. Please try again.', 'error');
+      } finally {
+        // Restore button state
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+      }
+    }
+    
+    function exportAsCsv() {
+      if (!currentFlashcardsData) {
+        showNotification('No flashcards to export!', 'error');
+        return;
+      }
+      
+      const flashcards = currentFlashcardsData.flashcards;
+      let csvContent = "Question,Answer\n";
+      
+      flashcards.forEach(card => {
+        csvContent += `"${card.question.replace(/"/g, '""')}","${card.answer.replace(/"/g, '""')}"\n`;
+      });
+      
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Flashcards_${new Date().getTime()}.csv`);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showNotification('CSV exported successfully! 📊', 'success');
+    }
+    
+    function shareFlashcards() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'My Flashcard Set',
+          text: `Check out my ${currentFlashcardsData.flashcards.length} flashcards!`,
+          url: window.location.href
+        });
+      } else {
+        // Fallback: copy to clipboard
+        const textToCopy = currentFlashcardsData.flashcards.map(card => 
+          `Q: ${card.question}\nA: ${card.answer}`
+        ).join('\n\n');
+        
+        navigator.clipboard.writeText(textToCopy).then(() => {
+          showNotification('Flashcards copied to clipboard!', 'success');
+        });
+      }
+    }
+    
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `fixed top-4 right-4 z-50 p-4 rounded-xl shadow-2xl backdrop-blur-lg border ${
+        type === 'success' ? 'bg-green-500/20 border-green-400 text-green-400' :
+        type === 'error' ? 'bg-red-500/20 border-red-400 text-red-400' :
+        'bg-blue-500/20 border-blue-400 text-blue-400'
+      } transition-all duration-300 transform translate-x-full`;
+     
+      notification.innerHTML = `
+        <div class="flex items-center">
+          <i class="fas ${
+            type === 'success' ? 'fa-check-circle' :
+            type === 'error' ? 'fa-exclamation-triangle' :
+            'fa-info-circle'
+          } mr-3"></i>
+          <span>${message}</span>
+        </div>
+      `;
+     
+      document.body.appendChild(notification);
+     
+      // Animate in
+      setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+      }, 100);
+     
+      // Animate out and remove
+      setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 4000);
+    }
+    
+    // Initialize with sample
+    setTimeout(() => {
+      if (!currentFlashcardsData) {
+        elements.inputText.value = `Machine learning is a subset of artificial intelligence that enables computers to learn without being explicitly programmed.
+        
+        Deep learning is a subset of machine learning that uses neural networks with many layers.
+        
+        Natural Language Processing (NLP) is a field of AI that focuses on the interaction between computers and humans through natural language.`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
